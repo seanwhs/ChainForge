@@ -2,6 +2,7 @@ import Link from "next/link";
 import { PublicPage } from "@/components/public";
 import { analyseEvents } from "@/lib/engine/upload";
 import { events, lists, registry, rulesBundle } from "@/lib/service";
+import { DiagramPlayer } from "@/components/diagram/player";
 import { Stepper } from "./stepper";
 
 const TYPES: Record<string, [string, string]> = {
@@ -48,7 +49,7 @@ export default function DemoPage() {
   const tiles: [string, number][] = [["Records checked", records.length], ["Rules matched", found.length], ["Records flagged", flagged.size], ["Flagged from the attack", caught]];
 
   const steps = [
-    <ol key="h" className="space-y-3 border-l-2 border-primary pl-4">{HISTORY.map(([t, d]) => <li key={t}><b>{t}</b><p>{d}</p></li>)}</ol>,
+    <div key="h" className="space-y-6"><DiagramPlayer id="attack" /><ol className="space-y-3 border-l-2 border-primary pl-4">{HISTORY.map(([t, d]) => <li key={t}><b>{t}</b><p>{d}</p></li>)}</ol></div>,
     <div key="d" className="space-y-4">
       <p>Each system writes down what it does. For this demo we gathered {records.length} records: {normal.length} from normal work and {attack.length} from the attack.</p>
       <ul className="space-y-2">{Object.entries(TYPES).map(([id, [src, what]]) => <li key={id}><b>{src}</b> ({id}) records {what}.</li>)}</ul>

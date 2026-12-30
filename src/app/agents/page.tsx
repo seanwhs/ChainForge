@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import Link from "next/link";
 import { PublicPage, H } from "@/components/public";
+import { DiagramPlayer } from "@/components/diagram/player";
 import { CodeTabs } from "../logs/code-tabs";
 
 const LOOP = [["1. A person or system gives a goal", ""], ["2. The model decides which tool to use", "It can be tricked by text it reads."], ["3. Your code checks identity and permission", "Enforce and log here."], ["4. The tool runs", "The database, API or MCP server logs its side."], ["5. The result goes back to the model", "Then it repeats from step 2."]];
@@ -28,6 +29,7 @@ export default function AgentsPage() {
   return (
     <PublicPage title="Agentic workflows: where logging and checking belong" intro="An agent is a model that chooses actions and uses tools in a loop to reach a goal. Because it acts, you need a record of what it did that does not depend on its own account.">
       <section><H>The loop, and where to watch it</H>
+        <div className="mb-4"><DiagramPlayer id="agent" /></div>
         <ol className="space-y-2">{LOOP.map(([a, b], i) => <li key={a} className={`rounded-lg border p-3 ${i === 2 ? "border-primary bg-primary/10" : ""}`}><b>{a}</b><p className="text-sm text-muted-foreground">{b}</p></li>)}</ol></section>
       <section><H>Code, hooks, skills or rules?</H>
         <dl className="space-y-3">{PLACES.map(([p, v, why]) => <div key={p} className="border-l-4 border-primary pl-3"><dt className="font-bold">{p}: {v}</dt><dd className="text-muted-foreground">{why}</dd></div>)}</dl></section>

@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { PublicPage, H, Flow } from "@/components/public";
+import { PublicPage, H } from "@/components/public";
+import { DiagramPlayer } from "@/components/diagram/player";
 
 const WHO = [
   ["You watch for attacks (SOC analyst, detection engineer)", "Analyse your files, then Detection factory"],
@@ -19,7 +20,7 @@ const PARTS = [
 export default function StartPage() {
   return (
     <PublicPage title="What is Greymatter Chain Forge?" intro="Greymatter Chain Forge is a practice and checking tool for security teams whose organisation uses AI agents. It helps you ask: could someone chain small weaknesses together to reach our data, and would we notice?">
-      <section><H>The idea in one picture</H><Flow />
+      <section><H>The idea in one picture</H><DiagramPlayer id="pipeline" />
         <p className="mt-4">A <b>log</b> is a diary that software keeps: who signed in, which tool an AI agent called, which data was read. A <b>rule</b> is a description of something suspicious, such as a tool call with no sign-in. Greymatter Chain Forge checks the diary against the rules.</p></section>
       <section><H>Why it matters</H>
         <p>Attacks on AI systems often take several ordinary-looking steps: a stolen login, a changed workflow, an agent asked to run a query, then data leaving. Each step is easy to miss alone. Greymatter Chain Forge lays those steps out as a chain of twelve stages, so you can see which ones you can detect or block.</p></section>

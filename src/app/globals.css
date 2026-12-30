@@ -143,3 +143,8 @@
 /* Greymatter Chain Forge: slate greys with a violet accent, day and night */
 :root { --background: oklch(0.975 0.004 270); --primary: oklch(0.5 0.2 285); --primary-foreground: oklch(0.99 0 0); --muted-foreground: oklch(0.45 0.02 270); --ring: var(--primary); }
 .dark { --background: oklch(0.17 0.015 270); --card: oklch(0.22 0.02 270); --sidebar: oklch(0.2 0.018 270); --primary: oklch(0.76 0.13 290); --primary-foreground: oklch(0.18 0.03 290); --muted-foreground: oklch(0.75 0.02 270); --ring: var(--primary); }
+
+/* Moving label in step-through diagrams */
+.chip { transform: translate(var(--x1), var(--y1)); animation: chip-move 0.9s ease-out; }
+@keyframes chip-move { from { transform: translate(var(--x0), var(--y0)); } }
+@media (prefers-reduced-motion: reduce) { .chip { animation: none; } }

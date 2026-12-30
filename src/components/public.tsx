@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ThemeToggle } from "@/components/theme";
 
-const NAV = [["/", "Home"], ["/start", "Start here"], ["/demo", "Explained demo"], ["/logs", "Get logs"], ["/logs/tutorial", "Logger tutorial"], ["/agents", "Agentic workflows"], ["/console/analyze", "Analyse your files"], ["/console", "Console"]];
+const NAV = [["/", "Home"], ["/start", "Start here"], ["/demo", "Explained demo"], ["/logs", "Get logs"], ["/logs/tutorial", "Logger tutorial"], ["/agents", "Agentic workflows"], ["/diagrams", "Diagrams"], ["/console/analyze", "Analyse your files"], ["/console", "Console"]];
 
 export function PublicPage({ title, intro, children }: { title: string; intro: string; children: React.ReactNode }) {
   return (
