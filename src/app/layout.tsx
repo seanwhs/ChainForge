@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Bricolage_Grotesque, IBM_Plex_Mono, Public_Sans } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
+import { MaybeClerkProvider } from "@/components/clerk-provider";
 import "./globals.css";
 
 const bricolage = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-display", weight: ["400", "600", "700", "800"] });
@@ -17,8 +18,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`dark ${bricolage.variable} ${plexMono.variable} ${publicSans.variable}`}>
       <body className="min-h-screen bg-background text-foreground antialiased font-body">
-        {children}
-        <Toaster position="bottom-center" />
+        <MaybeClerkProvider>
+          {children}
+          <Toaster position="bottom-center" />
+        </MaybeClerkProvider>
       </body>
     </html>
   );

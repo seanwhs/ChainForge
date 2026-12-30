@@ -1,11 +1,10 @@
-"use client";
-
 import { SignUp } from "@clerk/nextjs";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { clerkEnabled } from "@/lib/auth";
 
 export default function SignUpPage() {
-  const clerkOn = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY);
+  const clerkOn = clerkEnabled();
   return (
     <main className="flex min-h-screen items-center justify-center p-6">
       {clerkOn ? (

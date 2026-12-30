@@ -13,7 +13,6 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { MaybeClerkProvider } from "@/components/clerk-provider";
 import { api, type ChainMeasureRow, type ChainStage } from "@/lib/client";
 
 const MODULES = [
@@ -113,81 +112,78 @@ function StatusTags() {
   );
 }
 
-export function ConsoleShell({ children }: { children: React.ReactNode }) {
+export function ConsoleShell({ children, clerkEnabled }: { children: React.ReactNode; clerkEnabled: boolean }) {
   const pathname = usePathname();
   const [stages, setStages] = useState<ChainStage[]>([]);
   const [measure, setMeasure] = useState<Record<string, ChainMeasureRow> | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
-  const clerkEnabled = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY);
 
   useEffect(() => {
     api<{ stages: ChainStage[] }>("/api/chain").then((c) => setStages(c.stages)).catch(() => {});
   }, []);
 
   return (
-    <MaybeClerkProvider>
-      <ChainContext.Provider value={{ stages, measure, setMeasure, selected, setSelected, clerkEnabled }}>
-        <TooltipProvider>
-        <SidebarProvider>
-          <Sidebar collapsible="icon">
-            <SidebarHeader>
-              <SidebarMenu>
-                <SidebarMenuItem>
-                  <SidebarMenuButton size="lg" asChild>
-                    <Link href="/console">
-                      <span className="font-display text-lg font-extrabold text-primary">CF</span>
-                      <span className="flex flex-col leading-tight">
-                        <span className="font-display font-bold">ChainForge</span>
-                        <span className="text-[10px] text-muted-foreground">AI defense console</span>
-                      </span>
-                    </Link>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              </SidebarMenu>
-            </SidebarHeader>
-            <SidebarContent>
-              <SidebarGroup>
-                <SidebarGroupLabel>Modules</SidebarGroupLabel>
-                <SidebarGroupContent>
-                  <SidebarMenu>
-                    {MODULES.map((m) => (
-                      <SidebarMenuItem key={m.href}>
-                        <SidebarMenuButton asChild isActive={pathname === m.href} tooltip={`${m.id} · ${m.label}`}>
-                          <Link href={m.href} onClick={() => setSelected(null)}>
-                            <span className="mono w-8 text-center text-xs text-primary">{m.id}</span>
-                            <span>{m.label}</span>
-                          </Link>
-                        </SidebarMenuButton>
-                      </SidebarMenuItem>
-                    ))}
-                  </SidebarMenu>
-                </SidebarGroupContent>
-              </SidebarGroup>
-            </SidebarContent>
-            <SidebarFooter>
-              <div className="px-2 py-1 text-[10px] leading-relaxed text-muted-foreground">
-                synthetic data only · not calibrated risk<br />code MIT · registry CC BY-SA 4.0
-              </div>
-            </SidebarFooter>
-          </Sidebar>
-          <SidebarInset>
-            <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b bg-background/80 px-4 backdrop-blur">
-              <SidebarTrigger />
-              <span className="eyebrow">canonical registry · {stages.length} stages</span>
-              <div className="ml-auto flex items-center gap-2">
-                <StatusTags />
-                {!clerkEnabled && (
-                  <Badge variant="outline" className="mono text-[10px] text-amber-500">demo mode — set Clerk keys</Badge>
-                )}
-                {clerkEnabled && <UserButton />}
-              </div>
-            </header>
-            <ChainDock stages={stages} measure={measure} selected={selected} onSelect={setSelected} />
-            <main className="flex-1 p-4 md:p-6">{children}</main>
-          </SidebarInset>
-        </SidebarProvider>
-        </TooltipProvider>
-      </ChainContext.Provider>
-    </MaybeClerkProvider>
+    <ChainContext.Provider value={{ stages, measure, setMeasure, selected, setSelected, clerkEnabled }}>
+      <TooltipProvider>
+      <SidebarProvider>
+        <Sidebar collapsible="icon">
+          <SidebarHeader>
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <SidebarMenuButton size="lg" asChild>
+                  <Link href="/console">
+                    <span className="font-display text-lg font-extrabold text-primary">CF</span>
+                    <span className="flex flex-col leading-tight">
+                      <span className="font-display font-bold">ChainForge</span>
+                      <span className="text-[10px] text-muted-foreground">AI defense console</span>
+                    </span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            </SidebarMenu>
+          </SidebarHeader>
+          <SidebarContent>
+            <SidebarGroup>
+              <SidebarGroupLabel>Modules</SidebarGroupLabel>
+              <SidebarGroupContent>
+                <SidebarMenu>
+                  {MODULES.map((m) => (
+                    <SidebarMenuItem key={m.href}>
+                      <SidebarMenuButton asChild isActive={pathname === m.href} tooltip={`${m.id} · ${m.label}`}>
+                        <Link href={m.href} onClick={() => setSelected(null)}>
+                          <span className="mono w-8 text-center text-xs text-primary">{m.id}</span>
+                          <span>{m.label}</span>
+                        </Link>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  ))}
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+          </SidebarContent>
+          <SidebarFooter>
+            <div className="px-2 py-1 text-[10px] leading-relaxed text-muted-foreground">
+              synthetic data only · not calibrated risk<br />code MIT · registry CC BY-SA 4.0
+            </div>
+          </SidebarFooter>
+        </Sidebar>
+        <SidebarInset>
+          <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b bg-background/80 px-4 backdrop-blur">
+            <SidebarTrigger />
+            <span className="eyebrow">canonical registry · {stages.length} stages</span>
+            <div className="ml-auto flex items-center gap-2">
+              <StatusTags />
+              {!clerkEnabled && (
+                <Badge variant="outline" className="mono text-[10px] text-amber-500">demo mode — set Clerk keys</Badge>
+              )}
+              {clerkEnabled && <UserButton />}
+            </div>
+          </header>
+          <ChainDock stages={stages} measure={measure} selected={selected} onSelect={setSelected} />
+          <main className="flex-1 p-4 md:p-6">{children}</main>
+        </SidebarInset>
+      </SidebarProvider>
+      </TooltipProvider>
+    </ChainContext.Provider>
   );
 }
