@@ -13,6 +13,8 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { GuidePanel } from "@/components/guide-panel";
+import { GUIDES } from "@/lib/guide";
 import { api, type ChainMeasureRow, type ChainStage } from "@/lib/client";
 
 const MODULES = [
@@ -22,6 +24,7 @@ const MODULES = [
   { href: "/console/blast", id: "M3", label: "Blast radius" },
   { href: "/console/ttx", id: "M4", label: "Tabletop" },
   { href: "/console/studio", id: "M5", label: "Registry studio" },
+  { href: "/console/guide", id: "?", label: "How to use" },
 ];
 
 interface ChainContextValue {
@@ -114,6 +117,7 @@ function StatusTags() {
 
 export function ConsoleShell({ children, clerkEnabled }: { children: React.ReactNode; clerkEnabled: boolean }) {
   const pathname = usePathname();
+  const guide = GUIDES.find((g) => g.href === pathname);
   const [stages, setStages] = useState<ChainStage[]>([]);
   const [measure, setMeasure] = useState<Record<string, ChainMeasureRow> | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
@@ -180,7 +184,10 @@ export function ConsoleShell({ children, clerkEnabled }: { children: React.React
             </div>
           </header>
           <ChainDock stages={stages} measure={measure} selected={selected} onSelect={setSelected} />
-          <main className="flex-1 p-4 md:p-6">{children}</main>
+          <main className="flex-1 p-4 md:p-6">
+              {guide && <GuidePanel key={guide.href} guide={guide} />}
+              {children}
+            </main>
         </SidebarInset>
       </SidebarProvider>
       </TooltipProvider>

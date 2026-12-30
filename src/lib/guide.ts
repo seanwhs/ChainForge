@@ -1,0 +1,43 @@
+export interface Guide {
+  href: string; name: string; what: string; why: string; when: string;
+  how: string[]; read: string;
+}
+
+export const GUIDES: Guide[] = [
+  { href: "/console", name: "Overview",
+    what: "A summary of where the engagement stands across all five modules.",
+    why: "It shows what needs attention first, and where each number comes from.",
+    when: "Start here each session, and return before you report to anyone.",
+    how: ["Read “What needs attention”.", "Click a stage in the chain strip to filter on it; click it again to clear.", "Open the matching module from the sidebar."],
+    read: "Check “Provenance of every number” before quoting a figure." },
+  { href: "/console/rules", name: "Detection factory",
+    what: "Detection rules in several query dialects, each tested against synthetic events.",
+    why: "A rule that has never fired on a known attack is only a guess.",
+    when: "When building or reviewing SIEM content, or before handing rules to a SOC.",
+    how: ["In “Rules & output”, pick a rule and choose a dialect.", "Read “Content assumptions”, then copy the query.", "Press “Run CI gate” to re-test the rules.", "Use “Author a rule”, then “Build and prove”, to test your own logic.", "Press “Export content pack” to download the set."],
+    read: "Proven: it caught attack events without more false alarms than hits. Noisy: more false alarms than hits. Unproven: it caught nothing. Test on your own logs before production use." },
+  { href: "/console/posture", name: "Control posture",
+    what: "A weighted questionnaire on which security controls are in place.",
+    why: "It turns opinions into scores, a remediation plan and an evidence list.",
+    when: "At the start of an assessment, and again after fixes land.",
+    how: ["Press “Load demo client” to practise, or “New assessment” for a real one.", "Answer each control and expand it to see how to verify it.", "Record evidence, owner and target date. Fields save when you click away.", "Review domain scores and the remediation plan.", "Press “Board report” to produce the write-up."],
+    read: "Credit: partial 40%, implemented 80%, implemented and tested 100%. Bulk buttons change every control on the visible page, so check the filter first." },
+  { href: "/console/blast", name: "Blast radius",
+    what: "A map of what an attacker could reach from a chosen entry point.",
+    why: "It shows which single control cuts off the most, so you can prioritise.",
+    when: "During design review, after an architecture change, or while triaging an incident.",
+    how: ["Choose an inventory, or press “Import” and paste JSON.", "Click a chip in Reachability to toggle it as an entry point.", "Apply controls under “Isolation ROI” and compare the reach.", "Use “clear applied” to start again."],
+    read: "Results are only as complete as the inventory. Check “Model notes” for assumptions." },
+  { href: "/console/ttx", name: "Tabletop",
+    what: "A facilitated AI-incident exercise with timed injects and a decision log.",
+    why: "It tests who decides what, before a real incident does.",
+    when: "Quarterly, after major changes, or to onboard a response team.",
+    how: ["Press “Start new session”, enter the client and participants, then “Create”.", "Start the clock. Press “Reveal” to show each inject.", "Record decisions, findings and follow-ups with an owner and due date.", "Rate each wave: strong, adequate, weak or failed.", "Press “After-action report” when finished."],
+    read: "The facilitator should drive the screen. Discuss first, then record what the group actually decided." },
+  { href: "/console/studio", name: "Registry studio",
+    what: "Checks the shared registry behind every module and generates outputs from it.",
+    why: "A broken reference here can mislead every other screen.",
+    when: "After editing the registry, or to try your own model.",
+    how: ["Read the integrity findings.", "Paste JSON and press “Validate pasted document” to check your own.", "Select artifact types and press “Generate artifacts”.", "Preview, then download."],
+    read: "Resolve integrity findings before publishing artifacts." },
+];
