@@ -1,0 +1,241 @@
+{
+  "name": "Acme SaaS \u2014 production account",
+  "origin": "terraform",
+  "format_version": "1.2",
+  "terraform_version": "1.9.8",
+  "values": {
+    "root_module": {
+      "resources": [
+        {
+          "type": "aws_ramaccountshare",
+          "name": "none"
+        },
+        {
+          "type": "aws_db_instance",
+          "name": "orders-db",
+          "values": {
+            "identifier": "orders-prod",
+            "public_access": false,
+            "engine": "postgres"
+          },
+          "expressions": {
+            "identifier": {
+              "references": [
+                {
+                  "name": "aws_vpc"
+                }
+              ]
+            }
+          },
+          "dependencies": [
+            "aws_security_group.orders"
+          ]
+        },
+        {
+          "type": "aws_security_group",
+          "name": "orders",
+          "values": {
+            "name": "sg-orders",
+            "ingress": [
+              {
+                "cidr": "10.0.0.0/16"
+              }
+            ]
+          },
+          "dependencies": []
+        },
+        {
+          "type": "aws_eip",
+          "name": "bastion",
+          "values": {
+            "domain": "vpc",
+            "association_public_ip_address": "eip-assoc-1"
+          },
+          "dependencies": [
+            "aws_instance.bastion"
+          ]
+        },
+        {
+          "type": "aws_instance",
+          "name": "bastion",
+          "values": {
+            "ami": "ami-0b",
+            "instance_type": "t3.small",
+            "network_tier": "public"
+          },
+          "dependencies": [
+            "aws_security_group.bastion"
+          ]
+        },
+        {
+          "type": "aws_security_group",
+          "name": "bastion",
+          "values": {
+            "name": "sg-bastion",
+            "ingress": [
+              {
+                "cidr": "0.0.0.0/0",
+                "from_port": 22
+              }
+            ]
+          }
+        },
+        {
+          "type": "aws_lambda_function",
+          "name": "agent-tool",
+          "values": {
+            "function_name": "reconciler-tools",
+            "runtime": "python3.12"
+          },
+          "dependencies": [
+            "aws_iam_role.lambda",
+            "aws_secretsmanager_secret.mcp"
+          ]
+        },
+        {
+          "type": "aws_iam_role",
+          "name": "lambda",
+          "values": {
+            "role_name": "lambda-agent",
+            "assume_role_policy": "service.amazonaws.com"
+          }
+        },
+        {
+          "type": "aws_secretsmanager_secret",
+          "name": "mcp",
+          "values": {
+            "name": "mcp/db-cred",
+            "rotation_enabled": false
+          }
+        },
+        {
+          "type": "aws_efs_file_system",
+          "name": "agent-state",
+          "values": {
+            "encrypted": false
+          }
+        },
+        {
+          "type": "aws_s3_bucket",
+          "name": "partner-drop",
+          "values": {
+            "bucket": "acme-partner-drop",
+            "acl": "private"
+          }
+        },
+        {
+          "type": "aws_msk_cluster",
+          "name": "events",
+          "values": {
+            "cluster_name": "orders-events",
+            "kafka_version": "3.6"
+          }
+        },
+        {
+          "type": "aws_redshift_cluster",
+          "name": "wh",
+          "values": {
+            "cluster_identifier": "ops-wh",
+            "public_access_key": true,
+            "encrypted": false
+          },
+          "dependencies": [
+            "aws_security_group.wh"
+          ]
+        },
+        {
+          "type": "aws_security_group",
+          "name": "wh",
+          "values": {
+            "name": "sg-wh",
+            "ingress": [
+              {
+                "cidr": "0.0.0.0/0",
+                "from_port": 5439
+              }
+            ]
+          }
+        },
+        {
+          "type": "aws_bedrockagent_agent",
+          "name": "ops",
+          "values": {
+            "agent_name": "ops-agent",
+            "foundation_model": "claude"
+          },
+          "dependencies": [
+            "aws_lambda_function.agent-tool",
+            "aws_iam_role.lambda"
+          ]
+        },
+        {
+          "type": "aws_iam_role_policy",
+          "name": "agent-db",
+          "values": {
+            "role": "lambda-agent",
+            "policy": "redshift-full"
+          },
+          "dependencies": [
+            "aws_redshift_cluster.wh"
+          ]
+        }
+      ]
+    }
+  },
+  "controls": [
+    {
+      "id": "T-CTL-01",
+      "name": "Redshift security group restricted to VPC CIDR",
+      "category": "NET",
+      "severs": [
+        "aws_security_group.wh",
+        "aws_redshift_cluster.wh"
+      ]
+    },
+    {
+      "id": "T-CTL-02",
+      "name": "Bastion removed, SSM Session Manager used",
+      "category": "NET",
+      "severs": [
+        "aws_eip.bastion",
+        "aws_instance.bastion"
+      ]
+    },
+    {
+      "id": "T-CTL-03",
+      "name": "Secrets Manager rotation enabled",
+      "category": "SEC",
+      "severs": [
+        "aws_secretsmanager_secret.mcp",
+        "aws_lambda_function.agent-tool"
+      ]
+    },
+    {
+      "id": "T-CTL-04",
+      "name": "Agent IAM policy scoped to read-only warehouse role",
+      "category": "IAM",
+      "severs": [
+        "aws_iam_role_policy.agent-db",
+        "aws_redshift_cluster.wh"
+      ]
+    },
+    {
+      "id": "T-CTL-05",
+      "name": "Encryption at rest enforced (EFS/S3/Redshift)",
+      "category": "DATA",
+      "severs": [
+        "aws_efs_file_system.agent-state",
+        "aws_redshift_cluster.wh"
+      ]
+    },
+    {
+      "id": "T-CTL-06",
+      "name": "Public access block on data stores",
+      "category": "NET",
+      "severs": [
+        "aws_redshift_cluster.wh",
+        "aws_db_instance.orders-db"
+      ]
+    }
+  ]
+}

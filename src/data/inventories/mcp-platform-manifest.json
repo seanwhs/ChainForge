@@ -1,0 +1,160 @@
+{
+  "name": "Multi-agent MCP stack (handover review)",
+  "origin": "mcp",
+  "mcpServers": {
+    "sql-warehouse": {
+      "url": "https://mcp.internal/sql",
+      "authType": "none",
+      "agent": "reconciler",
+      "tools": [
+        {
+          "name": "warehouse.query",
+          "scopes": [
+            "db.*"
+          ],
+          "target": "wh"
+        },
+        {
+          "name": "warehouse.exec",
+          "scopes": [
+            "*"
+          ],
+          "target": "wh"
+        }
+      ],
+      "dynamicCredentials": {
+        "ttlSeconds": 86400,
+        "audience": "*"
+      }
+    },
+    "ticketing": {
+      "url": "https://mcp.internal/tickets",
+      "authType": "api-key",
+      "agent": "reconciler",
+      "tools": [
+        {
+          "name": "ticket.read",
+          "scopes": [
+            "t:read"
+          ],
+          "target": "svc-tickets"
+        }
+      ]
+    },
+    "partner-middleware": {
+      "url": "http://mcp.partner/spec",
+      "authType": "oauth",
+      "agent": "buyer",
+      "tools": [
+        {
+          "name": "bsp.spec",
+          "scopes": [
+            "*"
+          ],
+          "target": "middleware"
+        }
+      ]
+    }
+  },
+  "agents": {
+    "reconciler": {
+      "userFacing": false,
+      "servers": [
+        "sql-warehouse",
+        "ticketing"
+      ]
+    },
+    "buyer": {
+      "userFacing": true,
+      "servers": [
+        "partner-middleware",
+        "sql-warehouse"
+      ]
+    }
+  },
+  "nodes": [
+    {
+      "id": "wh",
+      "name": "Customer data warehouse",
+      "kind": "database",
+      "criticality": "critical",
+      "zone": "data"
+    },
+    {
+      "id": "svc-tickets",
+      "name": "Ticketing service",
+      "kind": "application",
+      "criticality": "medium",
+      "zone": "corp"
+    },
+    {
+      "id": "middleware",
+      "name": "Partner middleware",
+      "kind": "middleware",
+      "criticality": "high",
+      "zone": "partner"
+    },
+    {
+      "id": "idp",
+      "name": "Corporate IdP",
+      "kind": "identity",
+      "criticality": "critical",
+      "zone": "corp",
+      "hosts": [
+        "reconciler",
+        "buyer"
+      ]
+    }
+  ],
+  "controls": [
+    {
+      "id": "M-CTL-01",
+      "name": "mTLS admission for every MCP server",
+      "category": "MCP",
+      "severs": [
+        "sql-warehouse",
+        "partner-middleware",
+        "ticketing",
+        "wh"
+      ]
+    },
+    {
+      "id": "M-CTL-02",
+      "name": "Per-agent identity required on tool calls",
+      "category": "MCP",
+      "severs": [
+        "reconciler",
+        "buyer",
+        "sql-warehouse"
+      ]
+    },
+    {
+      "id": "M-CTL-03",
+      "name": "15-minute audience-bound dynamic credentials",
+      "category": "SEC",
+      "severs": [
+        "sql-warehouse",
+        "wh"
+      ]
+    },
+    {
+      "id": "M-CTL-04",
+      "name": "Tool scope deny-list for '*' and db.*",
+      "category": "MCP",
+      "severs": [
+        "sql-warehouse",
+        "partner-middleware",
+        "middleware"
+      ]
+    },
+    {
+      "id": "M-CTL-05",
+      "name": "TLS termination on all MCP endpoints",
+      "category": "API",
+      "severs": [
+        "partner-middleware",
+        "middleware"
+      ]
+    }
+  ]
+}

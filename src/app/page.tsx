@@ -1,69 +1,69 @@
-import Image from "next/image";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Separator } from "@/components/ui/separator";
 
-export default function Home() {
+const MODULES = [
+  { id: "M1", href: "/console/rules", title: "Detection factory", desc: "Every registry detection parsed to a predicate AST, rendered as Sigma / SPL / ES|QL / KQL, then proved against 457 deterministic synthetic events." },
+  { id: "M2", href: "/console/posture", title: "Control posture", desc: "Weighted questionnaire over 57 controls → score, per-stage credit, four-phase remediation plan and a board-ready report." },
+  { id: "M3", href: "/console/blast", title: "Blast radius", desc: "Import C4 / terraform / MCP manifests → reachability and ranked isolation ROI per control." },
+  { id: "M4", href: "/console/ttx", title: "Tabletop", desc: "5 waves / 12 injects on a clock → decision log → after-action report." },
+  { id: "M5", href: "/console/studio", title: "Registry studio", desc: "Integrity checks + portal / deck / quiz bank / traceability / OpenAPI generation." },
+];
+
+export default function Landing() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <main className="relative mx-auto flex min-h-screen max-w-5xl flex-col justify-center px-6 py-16">
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_40%_at_50%_0%,oklch(0.35_0.08_165/0.25),transparent),radial-gradient(40%_30%_at_80%_100%,oklch(0.3_0.08_260/0.2),transparent)]" />
+      <div className="relative">
+        <Badge variant="outline" className="mono mb-4">one registry · five deliverables</Badge>
+        <h1 className="font-display text-5xl font-extrabold tracking-tight md:text-6xl">
+          ChainForge <span className="text-primary">AI Defense Console</span>
+        </h1>
+        <p className="mt-4 max-w-2xl text-muted-foreground">
+          The operational console for the <span className="text-foreground">Chained AI &amp; Enterprise Defense</span> canonical
+          registry — rebuilt as a full-stack Next.js 16 application with React 19, Clerk auth and Neon PostgreSQL.
+        </p>
+        <div className="mt-8 flex flex-wrap gap-3">
+          <Button size="lg" asChild>
+            <Link href="/console">Open the console →</Link>
+          </Button>
+          <Button size="lg" variant="outline" asChild>
+            <Link href="/console/rules">Jump to the rule factory</Link>
+          </Button>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+
+        <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {MODULES.map((m) => (
+            <Link key={m.id} href={m.href} className="group">
+              <Card className="h-full transition-colors group-hover:border-primary/50">
+                <CardHeader>
+                  <CardTitle className="font-display text-lg">
+                    <span className="mono mr-2 text-primary">{m.id}</span>
+                    {m.title}
+                  </CardTitle>
+                  <CardDescription className="text-sm leading-snug">{m.desc}</CardDescription>
+                </CardHeader>
+              </Card>
+            </Link>
+          ))}
+          <Card className="h-full border-dashed">
+            <CardHeader>
+              <CardTitle className="font-display text-lg">Stack</CardTitle>
+              <CardDescription className="mono text-xs leading-loose">
+                next.js 16 · react 19 · clerk · neon postgres<br />drizzle orm · tailwind v4 · shadcn-ui
+              </CardDescription>
+            </CardHeader>
+          </Card>
         </div>
-      </main>
-    </div>
+
+        <Separator className="my-10" />
+        <p className="text-xs text-muted-foreground">
+          Synthetic everything — registry, telemetry, inventories and assessments are fabricated educational data.
+          Scores are documented weighting models, not calibrated risk. Code MIT · registry prose CC BY-SA 4.0.
+        </p>
+      </div>
+    </main>
   );
 }

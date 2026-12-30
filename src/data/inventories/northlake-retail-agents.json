@@ -1,0 +1,312 @@
+{
+  "name": "Northlake Retail \u2014 agentic ops platform",
+  "origin": "c4",
+  "people": [
+    {
+      "id": "staff",
+      "name": "Store staff",
+      "technology": "browser",
+      "location": "External",
+      "relationships": [
+        {
+          "destinationId": "idp",
+          "description": "authenticates via SAML"
+        }
+      ]
+    },
+    {
+      "id": "customer",
+      "name": "Retail customer",
+      "technology": "mobile app",
+      "location": "External",
+      "relationships": [
+        {
+          "destinationId": "edge",
+          "description": "calls public API"
+        }
+      ]
+    }
+  ],
+  "systems": [
+    {
+      "id": "idp",
+      "name": "Corporate SAML IdP",
+      "technology": "Okta-class IdP",
+      "relationships": [
+        {
+          "destinationId": "adminui",
+          "description": "asserts identity to"
+        }
+      ]
+    },
+    {
+      "id": "edge",
+      "name": "Public API edge",
+      "technology": "Kong",
+      "relationships": [
+        {
+          "destinationId": "orders",
+          "description": "routes to"
+        }
+      ]
+    }
+  ],
+  "containers": [
+    {
+      "id": "adminui",
+      "name": "Ops admin console",
+      "technology": "ASP.NET",
+      "criticality": "critical",
+      "relationships": [
+        {
+          "destinationId": "orch",
+          "description": "triggers workflows on"
+        }
+      ]
+    },
+    {
+      "id": "orch",
+      "name": "Workflow orchestrator",
+      "technology": "Airflow",
+      "relationships": [
+        {
+          "destinationId": "sandbox",
+          "description": "submits code to"
+        },
+        {
+          "destinationId": "mcp",
+          "description": "invokes tools through"
+        }
+      ]
+    },
+    {
+      "id": "sandbox",
+      "name": "Sandbox code runner",
+      "technology": "gVisor pods",
+      "relationships": [
+        {
+          "destinationId": "cache",
+          "description": "reads sessions from"
+        },
+        {
+          "destinationId": "wh",
+          "description": "queries"
+        }
+      ]
+    },
+    {
+      "id": "mcp",
+      "name": "MCP SQL gateway",
+      "technology": "mcp-sql-server",
+      "criticality": "critical",
+      "relationships": [
+        {
+          "destinationId": "broker",
+          "description": "requests credentials from"
+        },
+        {
+          "destinationId": "wh",
+          "description": "executes against"
+        }
+      ]
+    },
+    {
+      "id": "agent",
+      "name": "Reconciliation agent",
+      "technology": "LangGraph",
+      "kind": "agent",
+      "relationships": [
+        {
+          "destinationId": "mcp",
+          "description": "calls tools via"
+        }
+      ]
+    },
+    {
+      "id": "broker",
+      "name": "Credential broker",
+      "technology": "Vault",
+      "criticality": "critical",
+      "relationships": [
+        {
+          "destinationId": "wh",
+          "description": "issues dynamic login for"
+        }
+      ]
+    },
+    {
+      "id": "cache",
+      "name": "Session cache",
+      "technology": "Redis",
+      "relationships": [
+        {
+          "destinationId": "orders",
+          "description": "stores tokens for"
+        }
+      ]
+    },
+    {
+      "id": "orders",
+      "name": "Orders service",
+      "technology": "Java",
+      "criticality": "high",
+      "relationships": [
+        {
+          "destinationId": "wh",
+          "description": "writes to"
+        }
+      ]
+    },
+    {
+      "id": "middleware",
+      "name": "Partner middleware",
+      "technology": "SAP BTP",
+      "relationships": [
+        {
+          "destinationId": "orders",
+          "description": "reads orders from"
+        },
+        {
+          "destinationId": "wh",
+          "description": "reads from"
+        }
+      ]
+    },
+    {
+      "id": "wh",
+      "name": "Customer data warehouse",
+      "technology": "Synapse",
+      "criticality": "critical",
+      "relationships": [
+        {
+          "destinationId": "linked",
+          "description": "trusted linked server query from"
+        }
+      ]
+    },
+    {
+      "id": "linked",
+      "name": "Legacy finance DB",
+      "technology": "SQL Server",
+      "criticality": "critical",
+      "technology_note": "linked-server trust to warehouse"
+    }
+  ],
+  "relationships": [
+    {
+      "from": "agent",
+      "to": "mcp",
+      "description": "assumed trusted caller"
+    },
+    {
+      "from": "staff",
+      "to": "cache",
+      "description": "session read via admin console"
+    }
+  ],
+  "controls": [
+    {
+      "id": "N-CTL-01",
+      "name": "mTLS between orchestrator and MCP gateway",
+      "category": "MCP",
+      "severs": [
+        "orch",
+        "mcp"
+      ]
+    },
+    {
+      "id": "N-CTL-02",
+      "name": "SAML signature + audience validation",
+      "category": "IAM",
+      "severs": [
+        "idp",
+        "adminui"
+      ]
+    },
+    {
+      "id": "N-CTL-03",
+      "name": "Credential broker with 15-minute audience-bound tokens",
+      "category": "SEC",
+      "severs": [
+        "broker",
+        "wh",
+        "mcp"
+      ]
+    },
+    {
+      "id": "N-CTL-04",
+      "name": "Sandbox egress deny-list to data zone",
+      "category": "SBX",
+      "severs": [
+        "sandbox",
+        "wh",
+        "cache"
+      ]
+    },
+    {
+      "id": "N-CTL-05",
+      "name": "Session cache network ACL (app hosts only)",
+      "category": "CACHE",
+      "severs": [
+        "cache",
+        "sandbox",
+        "staff"
+      ]
+    },
+    {
+      "id": "N-CTL-06",
+      "name": "Zero-trust policy engine on service-to-service calls",
+      "category": "ZT",
+      "severs": [
+        "orders",
+        "middleware",
+        "edge",
+        "wh",
+        "linked"
+      ]
+    },
+    {
+      "id": "N-CTL-07",
+      "name": "Linked-server trust removed (views instead)",
+      "category": "DATA",
+      "severs": [
+        "wh",
+        "linked"
+      ]
+    },
+    {
+      "id": "N-CTL-08",
+      "name": "Partner catalog allowlist at middleware",
+      "category": "MID",
+      "severs": [
+        "middleware",
+        "partner"
+      ]
+    },
+    {
+      "id": "N-CTL-09",
+      "name": "Admin console behind SSO + device trust",
+      "category": "IAM",
+      "severs": [
+        "adminui",
+        "staff"
+      ]
+    },
+    {
+      "id": "N-CTL-10",
+      "name": "MCP tool scope derived from agent identity",
+      "category": "MCP",
+      "severs": [
+        "agent",
+        "mcp",
+        "orch"
+      ]
+    },
+    {
+      "id": "N-CTL-11",
+      "name": "Warehouse audit with correlation ids",
+      "category": "MON",
+      "severs": []
+    }
+  ]
+}

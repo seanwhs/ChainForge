@@ -1,0 +1,7 @@
+{
+  "_comment": "Reference lists the detections expect. Replace with your own lookups; the proof engine treats a missing list as empty (= allow all) and says so on every rule.",
+  "trusted_ranges": ["198.51.100.10", "198.51.100.24", "198.51.100.51"],
+  "app_service_hosts": ["app-01.corp.example", "app-02.corp.example", "svc-sessions.corp.example", "bi-01.corp.example"],
+  "etl_service_logins": ["etl_ro", "svc-settlement-etl"],
+  "partner_catalog": ["BSP-CORP", "PARTNER-LEGACY"]
+}
