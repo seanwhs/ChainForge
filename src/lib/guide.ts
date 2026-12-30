@@ -10,7 +10,7 @@ export const GUIDES: Guide[] = [
     when: "When you have an export of logs or an inventory to check.",
     how: ["Download the sample log file to see the expected shape.", "Give each record an event_type, or pick one for the whole file.", "Add your allow-lists, then choose your file.", "Open each result, then download the report."],
     read: "Field names must match the ones the rules use. If fields are missing, the result is flagged for checking or marked inconclusive." },
-  { href: "/console", name: "Overview",
+  { href: "/console/metrics", name: "Dashboard",
     what: "A summary of the state of the sample registry and your saved work across all five modules.",
     why: "It shows what needs attention first, and where each number comes from.",
     when: "Start here each session, and return before you report to anyone.",

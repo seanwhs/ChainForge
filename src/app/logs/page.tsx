@@ -9,7 +9,7 @@ export default function LogsPage() {
   const rules = rulesBundle().rules as unknown as UploadRule[];
   const types = doc.telemetryEvents.map((t) => ({ ...t, needs: [...new Set(rules.filter((r) => r.sources.includes(t.id)).flatMap(ruleFields))] })).filter((t) => t.needs.length);
   return (
-    <PublicPage title="Where do logs come from?" intro="You usually do not need to write an application. Sign-in services, API gateways, databases and tool servers already keep logs. You export them, then rename the fields so ChainForge understands them.">
+    <PublicPage title="Where do logs come from?" intro="You usually do not need to write an application. Sign-in services, API gateways, databases and tool servers already keep logs. You export them, then rename the fields so Greymatter Chain Forge understands them.">
       <section><H>Option 1: make practice logs here</H><p className="mb-3">Made-up data, safe to share. Good for learning.</p>
         <Generator records={events().filter((e) => e.event_type !== "TELEM-014")} scenarios={doc.telemetryScenarios.map((s, i) => ({ n: i + 1, name: s.name, text: s.description ?? "" }))} /></section>
       <section><H>Option 2: use your real logs</H>
@@ -20,7 +20,7 @@ export default function LogsPage() {
           <li>Run it, then <Link className="text-primary underline" href="/console/analyze">upload the result</Link>.</li>
         </ol>
         <pre className="mt-3 overflow-x-auto rounded-lg border p-3 text-xs">python chainforge-convert.py export.csv TELEM-001 username=user ip=source_ip &gt; upload.jsonl</pre>
-        <p className="mt-2 text-muted-foreground">Read <code>username=user</code> as: my column “username” is called “user” in ChainForge. Values must mean the same thing too, for example true or false for a signature check.</p></section>
+        <p className="mt-2 text-muted-foreground">Read <code>username=user</code> as: my column “username” is called “user” in Greymatter Chain Forge. Values must mean the same thing too, for example true or false for a signature check.</p></section>
       <section><H>Which logs, and which fields</H>
         <div className="space-y-3">{types.map((t) => <div key={t.id} className="rounded-lg border p-3"><b>{t.id}: {t.name}</b><br />Usually from: {t.source}<br />Fields the rules read: <code className="break-words text-xs">{t.needs.join(", ")}</code></div>)}</div></section>
       <section><H>When to write code</H><p>Only if your own application does something important and records nothing, such as an AI agent calling tools. Then have it write one JSON line per action, with the time, who asked, which tool and the result, using the field names above. Never log passwords or tokens.</p></section>

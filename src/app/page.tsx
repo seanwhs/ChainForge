@@ -1,72 +1,70 @@
+/* Hero layout adapted from leoMirandaa/shadcn-landing-page (MIT, © 2024 Leopoldo Miranda). */
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { ThemeToggle } from "@/components/theme";
 
-const MODULES = [
-  { id: "M1", href: "/console/rules", title: "Detection factory", desc: "Every registry detection parsed to a predicate AST, rendered as Sigma / SPL / ES|QL / KQL, then proved against 457 deterministic synthetic events." },
-  { id: "M2", href: "/console/posture", title: "Control posture", desc: "Weighted questionnaire over 57 controls → score, per-stage credit, four-phase remediation plan and a board-ready report." },
-  { id: "M3", href: "/console/blast", title: "Blast radius", desc: "Import C4 / terraform / MCP manifests → reachability and ranked isolation ROI per control." },
-  { id: "M4", href: "/console/ttx", title: "Tabletop", desc: "5 waves / 12 injects on a clock → decision log → after-action report." },
-  { id: "M5", href: "/console/studio", title: "Registry studio", desc: "Integrity checks + portal / deck / quiz bank / traceability / OpenAPI generation." },
+const PATHS = [
+  ["New to security", "Learn what a log and a rule are by following one attack from start to finish.", "/demo", "Watch the story"],
+  ["Working in security", "Check an export of your own logs and download a report of what to investigate.", "/console/analyze", "Check my logs"],
+  ["Expert", "Work with rule dialects, control scores, attack reach and incident exercises.", "/console/metrics", "Open the dashboard"],
+];
+const STEPS = [["Get logs", "Make practice logs, or export your own.", "/logs"], ["Check them", "Rules look for signs of attack.", "/console/analyze"], ["Act", "Review matches, close gaps, practise the response.", "/console"]];
+const FAQ = [
+  ["Do I need to know how to code?", "No. You can learn with the built-in demo and practice logs. Preparing real logs may need help from whoever runs the system."],
+  ["Does it protect my systems?", "No. It checks files you give it and helps you plan. It does not monitor or block anything."],
+  ["Is the built-in data real?", "No. It is made up for learning."],
 ];
 
 export default function Landing() {
   return (
-    <main className="relative mx-auto flex min-h-screen max-w-5xl flex-col justify-center px-6 py-16">
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_40%_at_50%_0%,oklch(0.35_0.08_165/0.25),transparent),radial-gradient(40%_30%_at_80%_100%,oklch(0.3_0.08_260/0.2),transparent)]" />
-      <div className="relative">
-        <Badge variant="outline" className="mono mb-4">one registry · five deliverables</Badge>
-        <h1 className="font-display text-5xl font-extrabold tracking-tight md:text-6xl">
-          ChainForge <span className="text-primary">AI Defense Console</span>
-        </h1>
-        <p className="mt-4 max-w-2xl text-muted-foreground">
-          Check your logs for signs of attack, find gaps in your defences and practise incidents. Built on the <span className="text-foreground">Chained AI &amp; Enterprise Defense</span> canonical
-          registry — rebuilt as a full-stack Next.js 16 application with React 19, Clerk auth and Neon PostgreSQL.
-        </p>
-        <div className="mt-8 flex flex-wrap gap-3">
-          <Button size="lg" asChild><Link href="/start">New here? Start here</Link></Button>
-          <Button size="lg" variant="outline" asChild><Link href="/demo">See the explained demo</Link></Button>
-          <Button size="lg" variant="outline" asChild><Link href="/logs">Get logs to upload</Link></Button>
-          <Button size="lg" variant="outline" asChild>
-            <Link href="/console">Open the console →</Link>
-          </Button>
-          <Button size="lg" variant="outline" asChild>
-            <Link href="/console/rules">Jump to the rule factory</Link>
-          </Button>
-        </div>
+    <main className="mx-auto max-w-6xl px-5">
+      <nav className="flex items-center justify-between gap-3 py-4">
+        <span className="font-display font-extrabold">Greymatter Chain Forge</span>
+        <div className="flex items-center gap-3"><Link href="/start" className="text-sm underline">What is this?</Link><ThemeToggle /></div>
+      </nav>
 
-        <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {MODULES.map((m) => (
-            <Link key={m.id} href={m.href} className="group">
-              <Card className="h-full transition-colors group-hover:border-primary/50">
-                <CardHeader>
-                  <CardTitle className="font-display text-lg">
-                    <span className="mono mr-2 text-primary">{m.id}</span>
-                    {m.title}
-                  </CardTitle>
-                  <CardDescription className="text-sm leading-snug">{m.desc}</CardDescription>
-                </CardHeader>
-              </Card>
-            </Link>
-          ))}
-          <Card className="h-full border-dashed">
-            <CardHeader>
-              <CardTitle className="font-display text-lg">Stack</CardTitle>
-              <CardDescription className="mono text-xs leading-loose">
-                next.js 16 · react 19 · clerk · neon postgres<br />drizzle orm · tailwind v4 · shadcn-ui
-              </CardDescription>
-            </CardHeader>
-          </Card>
+      <section className="grid items-center gap-10 py-12 md:py-20 lg:grid-cols-2">
+        <div className="space-y-6">
+          <h1 className="font-display text-5xl font-extrabold leading-[1.05] tracking-tight md:text-6xl">
+            Spot the <span className="bg-gradient-to-r from-violet-600 to-fuchsia-500 bg-clip-text text-transparent">chain</span> before it reaches your data
+          </h1>
+          <p className="max-w-xl text-lg text-muted-foreground">Attacks on AI-powered systems happen in small steps. Greymatter Chain Forge helps you see those steps in your logs, find missing defences and practise what to do.</p>
+          <div className="flex flex-wrap gap-3">
+            <Button size="lg" asChild><Link href="/demo">Show me an example</Link></Button>
+            <Button size="lg" variant="outline" asChild><Link href="/console">Start using it</Link></Button>
+          </div>
         </div>
+        <figure className="rounded-3xl bg-gradient-to-br from-violet-500/20 to-fuchsia-500/10 p-5">
+          <ol className="space-y-3">
+            {[["A stranger connects to an AI tool server", "Nobody asked them to sign in"], ["They ask it for database access", "A long-lived password is issued"], ["The warehouse is queried", "The logs are the trace left behind"]].map(([a, b], i) => (
+              <li key={a} className="rounded-xl border bg-card p-4 shadow-lg" style={{ marginLeft: `${i * 8}%` }}><b>{a}</b><p className="text-sm text-muted-foreground">{b}</p></li>
+            ))}
+          </ol>
+          <figcaption className="mt-3 text-sm text-muted-foreground">A made-up example of an attack chain.</figcaption>
+        </figure>
+      </section>
 
-        <Separator className="my-10" />
-        <p className="text-xs text-muted-foreground">
-          Synthetic everything — registry, telemetry, inventories and assessments are fabricated educational data.
-          Scores are documented weighting models, not calibrated risk. Code MIT · registry prose CC BY-SA 4.0.
-        </p>
-      </div>
+      <section className="py-8">
+        <h2 className="font-display mb-4 text-3xl font-bold">Choose where to begin</h2>
+        <div className="grid gap-4 md:grid-cols-3">{PATHS.map(([t, d, h, cta]) => (
+          <Card key={t}><CardHeader><CardTitle className="font-display text-xl">{t}</CardTitle></CardHeader>
+            <CardContent className="space-y-4"><p className="text-muted-foreground">{d}</p><Button variant="secondary" asChild><Link href={h}>{cta}</Link></Button></CardContent></Card>
+        ))}</div>
+      </section>
+
+      <section className="py-8">
+        <h2 className="font-display mb-4 text-3xl font-bold">How it works</h2>
+        <ol className="grid gap-4 md:grid-cols-3">{STEPS.map(([t, d, h], i) => (
+          <li key={t} className="border-t-4 border-primary pt-3"><Link href={h} className="text-lg font-bold underline">{i + 1}. {t}</Link><p className="text-muted-foreground">{d}</p></li>
+        ))}</ol>
+      </section>
+
+      <section className="max-w-2xl py-8">
+        <h2 className="font-display mb-4 text-3xl font-bold">Common questions</h2>
+        {FAQ.map(([q, a]) => <details key={q} className="border-b py-3"><summary className="cursor-pointer font-semibold">{q}</summary><p className="mt-2 text-muted-foreground">{a}</p></details>)}
+      </section>
+      <footer className="py-8 text-sm text-muted-foreground">Scores are learning aids, not measured risk. Code MIT, registry text CC BY-SA 4.0.</footer>
     </main>
   );
 }

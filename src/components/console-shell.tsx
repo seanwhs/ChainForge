@@ -13,23 +13,18 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { ThemeToggle } from "@/components/theme";
 import { GuidePanel } from "@/components/guide-panel";
 import { GUIDES } from "@/lib/guide";
 import { api, type ChainMeasureRow, type ChainStage } from "@/lib/client";
 
-const MODULES = [
-  { href: "/start", id: "★", label: "Start here" },
-  { href: "/demo", id: "▶", label: "Explained demo" },
-  { href: "/logs", id: "LOG", label: "Get logs" },
-  { href: "/console", id: "HOME", label: "Overview" },
-  { href: "/console/rules", id: "M1", label: "Detection factory" },
-  { href: "/console/posture", id: "M2", label: "Control posture" },
-  { href: "/console/blast", id: "M3", label: "Blast radius" },
-  { href: "/console/ttx", id: "M4", label: "Tabletop" },
-  { href: "/console/studio", id: "M5", label: "Registry studio" },
-  { href: "/console/analyze", id: "UP", label: "Analyse your files" },
-  { href: "/console/guide", id: "?", label: "How to use" },
-];
+const NAV = [
+  ["Learn", [["/console", "Home"], ["/start", "Start here"], ["/demo", "Example attack"], ["/console/guide", "How to use"]]],
+  ["Check your files", [["/logs", "Get logs"], ["/console/analyze", "Check a file"]]],
+  ["Plan and practise", [["/console/posture", "Missing protections"], ["/console/blast", "Attacker reach"], ["/console/ttx", "Incident exercise"]]],
+  ["For experts", [["/console/rules", "Detection rules"], ["/console/metrics", "Dashboard"], ["/console/studio", "Registry studio"]]],
+] as const;
+const CHAIN_PAGES = ["/console/metrics", "/console/rules", "/console/posture", "/console/blast"];
 
 interface ChainContextValue {
   stages: ChainStage[];
@@ -139,11 +134,11 @@ export function ConsoleShell({ children, clerkEnabled }: { children: React.React
             <SidebarMenu>
               <SidebarMenuItem>
                 <SidebarMenuButton size="lg" asChild>
-                  <Link href="/console">
-                    <span className="font-display text-lg font-extrabold text-primary">CF</span>
+                  <Link href="/">
+                    <span className="font-display text-lg font-extrabold text-primary">GM</span>
                     <span className="flex flex-col leading-tight">
-                      <span className="font-display font-bold">ChainForge</span>
-                      <span className="text-[10px] text-muted-foreground">AI defense console</span>
+                      <span className="font-display font-bold">Greymatter</span>
+                      <span className="text-[10px] text-muted-foreground">Chain Forge</span>
                     </span>
                   </Link>
                 </SidebarMenuButton>
@@ -151,23 +146,22 @@ export function ConsoleShell({ children, clerkEnabled }: { children: React.React
             </SidebarMenu>
           </SidebarHeader>
           <SidebarContent>
-            <SidebarGroup>
-              <SidebarGroupLabel>Modules</SidebarGroupLabel>
-              <SidebarGroupContent>
-                <SidebarMenu>
-                  {MODULES.map((m) => (
-                    <SidebarMenuItem key={m.href}>
-                      <SidebarMenuButton asChild isActive={pathname === m.href} tooltip={`${m.id} · ${m.label}`}>
-                        <Link href={m.href} onClick={() => setSelected(null)}>
-                          <span className="mono w-8 text-center text-xs text-primary">{m.id}</span>
-                          <span>{m.label}</span>
-                        </Link>
-                      </SidebarMenuButton>
-                    </SidebarMenuItem>
-                  ))}
-                </SidebarMenu>
-              </SidebarGroupContent>
-            </SidebarGroup>
+              {NAV.map(([group, links]) => (
+                <SidebarGroup key={group}>
+                  <SidebarGroupLabel>{group}</SidebarGroupLabel>
+                  <SidebarGroupContent>
+                    <SidebarMenu>
+                      {links.map(([href, label]) => (
+                        <SidebarMenuItem key={href}>
+                          <SidebarMenuButton asChild isActive={pathname === href}>
+                            <Link href={href} onClick={() => setSelected(null)}><span>{label}</span></Link>
+                          </SidebarMenuButton>
+                        </SidebarMenuItem>
+                      ))}
+                    </SidebarMenu>
+                  </SidebarGroupContent>
+                </SidebarGroup>
+              ))}
           </SidebarContent>
           <SidebarFooter>
             <div className="px-2 py-1 text-[10px] leading-relaxed text-muted-foreground">
@@ -178,18 +172,19 @@ export function ConsoleShell({ children, clerkEnabled }: { children: React.React
         <SidebarInset>
           <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b bg-background/80 px-4 backdrop-blur">
             <SidebarTrigger />
-            <span className="eyebrow">canonical registry · {stages.length} stages</span>
+            
             <div className="ml-auto flex items-center gap-2">
-              <StatusTags />
+              {pathname === "/console/metrics" && <StatusTags />}
+<ThemeToggle />
               {!clerkEnabled && (
                 <Badge variant="outline" className="mono text-[10px] text-amber-500">demo mode — set Clerk keys</Badge>
               )}
               {clerkEnabled && <UserButton />}
             </div>
           </header>
-          <ChainDock stages={stages} measure={measure} selected={selected} onSelect={setSelected} />
+          {CHAIN_PAGES.includes(pathname) && <ChainDock stages={stages} measure={measure} selected={selected} onSelect={setSelected} />}
           <main className="flex-1 p-4 md:p-6">
-              {pathname !== "/console/analyze" && pathname !== "/console/guide" && (
+              {pathname !== "/console" && pathname !== "/console/analyze" && pathname !== "/console/guide" && (
                 <p className="mb-4 rounded-md border border-amber-500 px-3 py-2 text-sm">These pages start with built-in sample data, not yours. <Link href="/console/analyze" className="underline">Analyse your own files</Link></p>
               )}
               {guide && <GuidePanel key={guide.href} guide={guide} />}

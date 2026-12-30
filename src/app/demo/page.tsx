@@ -17,7 +17,7 @@ export default function DemoPage() {
         <p>This file holds {records.length} records: {normal.length} normal ones and {attack.length} from the attack. Here are two from the attack. Each name on the left is a field.</p>
         <pre className="mt-3 overflow-x-auto rounded-lg border p-3 text-xs">{JSON.stringify(attack.slice(0, 2), null, 2)}</pre></section>
       <section><H>Step 3: what the rules found</H>
-        <p>ChainForge ran its rules and {found.length} matched:</p>
+        <p>Greymatter Chain Forge ran its rules and {found.length} matched:</p>
         <ul className="mt-3 space-y-3">{found.map((r) => <li key={r.id} className="rounded-lg border border-destructive p-3"><b>{r.title}</b><br />Severity {r.severity}. {r.count} matching records ({r.rows.slice(0, 8).join(", ")}).<br />{r.rows.every((id) => Number(id.slice(4)) <= normal.length)
           ? <span className="text-amber-500">All of these are normal records, so this is a false alarm. Real rules do this too, which is why a person checks each match.</span>
           : r.rows.some((id) => Number(id.slice(4)) <= normal.length) ? "These include both normal and attack records." : "All of these belong to the attack."}</li>)}</ul></section>

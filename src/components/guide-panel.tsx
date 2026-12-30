@@ -22,12 +22,12 @@ export function GuideBody({ g }: { g: Guide }) {
   );
 }
 
-/** Open on a first visit; remembers per page once the user closes it. */
+/** Closed by default so the page comes first; remembers if the user opens it. */
 export function GuidePanel({ guide }: { guide: Guide }) {
   const key = `cf-guide:${guide.href}`;
   const [open, setOpen] = useState(false);
   useEffect(() => {
-    try { setOpen(localStorage.getItem(key) !== "closed"); } catch { setOpen(true); }
+    try { setOpen(localStorage.getItem(key) === "open"); } catch {}
   }, [key]);
   const toggle = () => {
     setOpen(!open);

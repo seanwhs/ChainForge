@@ -18,11 +18,11 @@ const PARTS = [
 
 export default function StartPage() {
   return (
-    <PublicPage title="What is ChainForge?" intro="ChainForge is a practice and checking tool for security teams whose organisation uses AI agents. It helps you ask: could someone chain small weaknesses together to reach our data, and would we notice?">
+    <PublicPage title="What is Greymatter Chain Forge?" intro="Greymatter Chain Forge is a practice and checking tool for security teams whose organisation uses AI agents. It helps you ask: could someone chain small weaknesses together to reach our data, and would we notice?">
       <section><H>The idea in one picture</H><Flow />
-        <p className="mt-4">A <b>log</b> is a diary that software keeps: who signed in, which tool an AI agent called, which data was read. A <b>rule</b> is a description of something suspicious, such as a tool call with no sign-in. ChainForge checks the diary against the rules.</p></section>
+        <p className="mt-4">A <b>log</b> is a diary that software keeps: who signed in, which tool an AI agent called, which data was read. A <b>rule</b> is a description of something suspicious, such as a tool call with no sign-in. Greymatter Chain Forge checks the diary against the rules.</p></section>
       <section><H>Why it matters</H>
-        <p>Attacks on AI systems often take several ordinary-looking steps: a stolen login, a changed workflow, an agent asked to run a query, then data leaving. Each step is easy to miss alone. ChainForge lays those steps out as a chain of twelve stages, so you can see which ones you can detect or block.</p></section>
+        <p>Attacks on AI systems often take several ordinary-looking steps: a stolen login, a changed workflow, an agent asked to run a query, then data leaving. Each step is easy to miss alone. Greymatter Chain Forge lays those steps out as a chain of twelve stages, so you can see which ones you can detect or block.</p></section>
       <section><H>Who it is for, and where to begin</H>
         <ul className="space-y-3">{WHO.map(([a, b]) => <li key={a} className="border-l-4 border-primary pl-3"><b>{a}</b><br />Begin with: {b}</li>)}</ul></section>
       <section><H>What each part answers, and when to use it</H>

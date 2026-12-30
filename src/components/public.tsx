@@ -1,11 +1,12 @@
 import Link from "next/link";
+import { ThemeToggle } from "@/components/theme";
 
-const NAV = [["/start", "Start here"], ["/demo", "Explained demo"], ["/logs", "Get logs"], ["/console/analyze", "Analyse your files"], ["/console", "Console"]];
+const NAV = [["/", "Home"], ["/start", "Start here"], ["/demo", "Explained demo"], ["/logs", "Get logs"], ["/console/analyze", "Analyse your files"], ["/console", "Console"]];
 
 export function PublicPage({ title, intro, children }: { title: string; intro: string; children: React.ReactNode }) {
   return (
     <main className="mx-auto max-w-3xl space-y-10 px-5 py-8 text-[15px] leading-relaxed">
-      <nav className="flex flex-wrap gap-4 text-sm">{NAV.map(([h, t]) => <Link key={h} href={h} className="text-primary underline">{t}</Link>)}</nav>
+      <nav className="flex flex-wrap gap-4 text-sm">{NAV.map(([h, t]) => <Link key={h} href={h} className="text-primary underline">{t}</Link>)}<ThemeToggle /></nav>
       <header><h1 className="font-display text-4xl font-extrabold">{title}</h1><p className="mt-3 text-muted-foreground">{intro}</p></header>
       {children}
     </main>

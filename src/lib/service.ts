@@ -267,7 +267,7 @@ export async function postureCreate(user: Principal, body: Dict): Promise<Dict> 
 
 export async function postureDemo(user: Principal): Promise<Dict> {
   const reg = registry();
-  const doc = PO.newAssessment(reg, "Northlake Retail (demo)", "ChainForge demo", "all", "board", "retail", "Seeded demo assessment with deterministic answers (seed 7).");
+  const doc = PO.newAssessment(reg, "Northlake Retail (demo)", "Greymatter Chain Forge demo", "all", "board", "retail", "Seeded demo assessment with deterministic answers (seed 7).");
   let s = 7;
   const rnd = () => (s = (s * 1103515245 + 12345) % 2147483648) / 2147483648;
   const states = ["absent", "partial", "implemented", "verified"];
