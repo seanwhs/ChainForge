@@ -24,6 +24,7 @@ const MODULES = [
   { href: "/console/blast", id: "M3", label: "Blast radius" },
   { href: "/console/ttx", id: "M4", label: "Tabletop" },
   { href: "/console/studio", id: "M5", label: "Registry studio" },
+  { href: "/console/analyze", id: "UP", label: "Analyse your files" },
   { href: "/console/guide", id: "?", label: "How to use" },
 ];
 
@@ -185,6 +186,9 @@ export function ConsoleShell({ children, clerkEnabled }: { children: React.React
           </header>
           <ChainDock stages={stages} measure={measure} selected={selected} onSelect={setSelected} />
           <main className="flex-1 p-4 md:p-6">
+              {pathname !== "/console/analyze" && pathname !== "/console/guide" && (
+                <p className="mb-4 rounded-md border border-amber-500 px-3 py-2 text-sm">These pages start with built-in sample data, not yours. <Link href="/console/analyze" className="underline">Analyse your own files</Link></p>
+              )}
               {guide && <GuidePanel key={guide.href} guide={guide} />}
               {children}
             </main>

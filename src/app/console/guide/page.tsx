@@ -37,6 +37,10 @@ export default function GuidePage() {
           <GuideBody g={g} />
         </section>
       ))}
+      <section className="border-t pt-5 text-sm">
+        <h2 className="font-display text-xl font-bold">Where the sample data comes from</h2>
+        <p className="mt-2 text-muted-foreground">This app is a TypeScript rebuild of an earlier ChainForge demo written in Python, and reuses its data files. The registry (enterprise-defense.json) lists stages, controls, detections and exercises. The event log (soc-lab.json) holds synthetic attack and normal activity used to test the rules. lists.json holds example allow-lists, and three example inventories feed Blast radius.</p>
+      </section>
       <section className="border-t pt-5">
         <h2 className="font-display text-xl font-bold">Words used here</h2>
         <dl className="mt-2 space-y-2 text-sm">
