@@ -27,10 +27,11 @@ export default function LogsPage() {
         <pre className="mt-3 overflow-x-auto rounded-lg border p-3 text-xs">python chainforge-convert.py export.csv TELEM-001 username=user ip=source_ip &gt; upload.jsonl</pre>
         <p className="mt-2 text-muted-foreground">Read <code>username=user</code> as: my column “username” is called “user” in Greymatter Chain Forge. Values must mean the same thing too, for example true or false for a signature check.</p></section>
       <section><H>Which logs, and which fields</H>
-        <div className="space-y-3">{types.map((t) => <div key={t.id} className="rounded-lg border p-3"><b>{t.id}: {t.name}</b><br />Usually from: {t.source}<br />Fields the rules read: <code className="break-words text-xs">{t.needs.join(", ")}</code></div>)}</div></section>
+        <div className="space-y-3">{types.map((t) => <div key={t.id} className="rounded-lg border p-3"><b>{t.id}: {t.name}</b><br />Usually from: {t.source}<br />Fields the rules read: <code className="break-words text-xs">{t.needs.join(", ")}</code>
+          <details className="mt-1"><summary className="cursor-pointer text-sm">Show an example record from the sample data</summary><pre className="overflow-x-auto text-xs">{JSON.stringify(events().find((e) => e.event_type === t.id), null, 2)}</pre></details></div>)}</div></section>
       <section><H>When to write code</H><p>Only if your own application does something important and records nothing, such as an AI agent calling tools. Then have it write one JSON line per action, with the time, who asked, which tool and the result, using the field names above. Never log passwords or tokens.</p></section>
       <section><H>Logger examples</H>
-        <p className="mb-3">Each example records a tool call (TELEM-008) and a credential being issued (TELEM-009) for an MCP server. The values are deliberately suspicious, so the upload page has something to find. Run one, <Link className="text-primary underline" href="/console/analyze">upload events.jsonl</Link>, then replace the sample values with real ones from your code. For other log types, change the type code and use the fields listed above.</p>
+        <p className="mb-3">Each example writes the four records of the demo attack (two tool calls, a credential and a database sign-in) and refuses a record that lacks a field the rules need. The values are deliberately suspicious, so the upload page has something to find. Run one, <Link className="text-primary underline" href="/console/analyze">upload events.jsonl</Link>, then replace the sample values with real ones from your code. For other log types, change the type code and use the fields listed above.</p>
         <CodeTabs files={files} /></section>
     </PublicPage>
   );

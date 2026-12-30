@@ -37,8 +37,8 @@ export default function Landing() {
         </div>
         <figure className="rounded-3xl bg-gradient-to-br from-violet-500/20 to-fuchsia-500/10 p-5">
           <ol className="space-y-3">
-            {[["A stranger connects to an AI tool server", "Nobody asked them to sign in"], ["They ask it for database access", "A long-lived password is issued"], ["The warehouse is queried", "The logs are the trace left behind"]].map(([a, b], i) => (
-              <li key={a} className="rounded-xl border bg-card p-4 shadow-lg" style={{ marginLeft: `${i * 8}%` }}><b>{a}</b><p className="text-sm text-muted-foreground">{b}</p></li>
+            {[["Unauthenticated ingress", "A caller connects to the AI tool server with no identity check."], ["Unchecked request", "They request database access over natural language."], ["Static credential leak", "The system issues a long-lived password."], ["Data exposure", "The caller queries the warehouse directly."], ["Attribution gap", "The logs record the query, but not the human or workload behind it."]].map(([a, b], i) => (
+              <li key={a} className="rounded-xl border bg-card p-4 shadow-lg" style={{ marginLeft: `${i * 4}%` }}><b>{a}</b><p className="text-sm text-muted-foreground">{b}</p></li>
             ))}
           </ol>
           <figcaption className="mt-3 text-sm text-muted-foreground">A made-up example of an attack chain.</figcaption>

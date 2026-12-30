@@ -28,5 +28,8 @@ export const POST = withUser(async (user, req) => {
   }
   if (!data.length || data.length > 20000 || data.some((r) => !r || typeof r !== "object"))
     return { error: "Provide between 1 and 20,000 records, each an object or CSV row." };
+  const names = Object.fromEntries(String(body.renames ?? "").split("\n").map((l) => l.split("=").map((x) => x.trim())).filter((p) => p.length === 2 && p[0] && p[1]));
+  if (Object.keys(names).length)
+    data = data.map((r) => Object.fromEntries(Object.entries(r).map(([k, v]) => [names[k] ?? k, v])));
   return { kind: "events", ...analyseEvents(data, rules(), lists(), userLists, String(body.eventType ?? "")) };
 });

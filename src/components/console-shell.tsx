@@ -121,6 +121,13 @@ export function ConsoleShell({ children, clerkEnabled }: { children: React.React
   const [measure, setMeasure] = useState<Record<string, ChainMeasureRow> | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
 
+  const [fromDemo, setFromDemo] = useState(false);
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("from") !== "demo") return;
+    setFromDemo(true);
+    setSelected("STAGE-08");
+  }, []);
+
   useEffect(() => {
     api<{ stages: ChainStage[] }>("/api/chain").then((c) => setStages(c.stages)).catch(() => {});
   }, []);
@@ -186,6 +193,9 @@ export function ConsoleShell({ children, clerkEnabled }: { children: React.React
           <main className="flex-1 p-4 md:p-6">
               {pathname !== "/console" && pathname !== "/console/analyze" && pathname !== "/console/guide" && (
                 <p className="mb-4 rounded-md border border-amber-500 px-3 py-2 text-sm">These pages start with built-in sample data, not yours. <Link href="/console/analyze" className="underline">Analyse your own files</Link></p>
+              )}
+              {fromDemo && pathname === "/console/metrics" && (
+                <p role="status" className="mb-4 rounded-md border border-primary bg-primary/10 px-3 py-2 text-sm">You finished the demo. Stage 08 is selected above: that is where the unidentified caller got in. Rule DETECT-008 is the one that caught it. <Link href="/demo" className="underline">Replay the demo</Link> or <Link href="/logs" className="underline">make your own logs</Link>.</p>
               )}
               {guide && <GuidePanel key={guide.href} guide={guide} />}
               {children}

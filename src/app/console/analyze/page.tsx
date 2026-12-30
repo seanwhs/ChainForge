@@ -27,6 +27,7 @@ export default function AnalysePage() {
   const [sample, setSample] = useState<unknown[]>([]);
   const [eventType, setEventType] = useState("");
   const [listsText, setListsText] = useState("");
+  const [renames, setRenames] = useState("");
   const [report, setReport] = useState<Events | Inventory | null>(null);
   const [message, setMessage] = useState("");
 
@@ -41,7 +42,7 @@ export default function AnalysePage() {
     if (file.size > 3_000_000) return setMessage("That file is over 3 MB. Split it and try again.");
     setMessage("Analysing…");
     try {
-      const res = await fetch("/api/analyze", { method: "POST", body: JSON.stringify({ name: file.name, text: await file.text(), eventType, lists: listsText }) });
+      const res = await fetch("/api/analyze", { method: "POST", body: JSON.stringify({ name: file.name, text: await file.text(), eventType, lists: listsText, renames }) });
       const data = await res.json();
       if (!res.ok || data.error) return setMessage(data.detail ?? data.error);
       setReport({ ...data, file: file.name });
@@ -67,12 +68,16 @@ export default function AnalysePage() {
           </select>
         </label>
         {eventType && <p className="text-muted-foreground">Fields used by these rules: {sources[eventType]?.join(", ")}</p>}
+        <label className="block">Rename your fields (optional, one per line, such as username=user)
+          <textarea value={renames} onChange={(e) => setRenames(e.target.value)} className="mt-1 block h-16 w-full rounded-md border bg-background p-2 font-mono text-xs" />
+        </label>
         <label className="block">Your allow-lists (optional JSON, such as {`{"trusted_ranges": ["10.0.0.0/8"]}`})
           <textarea value={listsText} onChange={(e) => setListsText(e.target.value)} className="mt-1 block h-20 w-full rounded-md border bg-background p-2 font-mono text-xs" />
         </label>
         <label className="block font-semibold">Choose a file to analyse
           <input type="file" accept=".json,.jsonl,.ndjson,.csv" className="mt-1 block" onChange={(e) => { run(e.target.files?.[0]); e.target.value = ""; }} />
         </label>
+        <Button disabled={!sample.length} onClick={() => run(new File([JSON.stringify((sample as Record<string, unknown>[]).filter((e) => String(e.correlation_id).startsWith("corr-s4-") && e.event_type !== "TELEM-014"))], "demo-attack.json"))}>Try the demo attack now</Button>{" "}
         <Button variant="outline" disabled={!sample.length} onClick={() => save("chainforge-sample-events.json", JSON.stringify(sample, null, 1))}>Download sample log file</Button>
       </section>
 
