@@ -1,10 +1,15 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import Link from "next/link";
+import { CodeTabs } from "./code-tabs";
 import { PublicPage, H } from "@/components/public";
 import { ruleFields, type UploadRule } from "@/lib/engine/upload";
 import { events, registry, rulesBundle } from "@/lib/service";
 import { Generator } from "./generator";
 
 export default function LogsPage() {
+  const files = [["JavaScript", "mcp_logger.js"], ["Python", "mcp_logger.py"], ["Java", "McpLogger.java"], ["C++", "mcp_logger.cpp"]]
+    .map(([label, name]) => ({ label, name, code: readFileSync(join(process.cwd(), "public", "loggers", name), "utf8") }));
   const doc = registry().doc as unknown as Record<string, { id: string; name: string; source?: string; description?: string }[]>;
   const rules = rulesBundle().rules as unknown as UploadRule[];
   const types = doc.telemetryEvents.map((t) => ({ ...t, needs: [...new Set(rules.filter((r) => r.sources.includes(t.id)).flatMap(ruleFields))] })).filter((t) => t.needs.length);
@@ -24,6 +29,9 @@ export default function LogsPage() {
       <section><H>Which logs, and which fields</H>
         <div className="space-y-3">{types.map((t) => <div key={t.id} className="rounded-lg border p-3"><b>{t.id}: {t.name}</b><br />Usually from: {t.source}<br />Fields the rules read: <code className="break-words text-xs">{t.needs.join(", ")}</code></div>)}</div></section>
       <section><H>When to write code</H><p>Only if your own application does something important and records nothing, such as an AI agent calling tools. Then have it write one JSON line per action, with the time, who asked, which tool and the result, using the field names above. Never log passwords or tokens.</p></section>
+      <section><H>Logger examples</H>
+        <p className="mb-3">Each example records a tool call (TELEM-008) and a credential being issued (TELEM-009) for an MCP server. The values are deliberately suspicious, so the upload page has something to find. Run one, <Link className="text-primary underline" href="/console/analyze">upload events.jsonl</Link>, then replace the sample values with real ones from your code. For other log types, change the type code and use the fields listed above.</p>
+        <CodeTabs files={files} /></section>
     </PublicPage>
   );
 }

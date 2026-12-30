@@ -1,34 +1,70 @@
 import Link from "next/link";
-import { PublicPage, H, Flow } from "@/components/public";
+import { PublicPage } from "@/components/public";
 import { analyseEvents } from "@/lib/engine/upload";
-import { events, lists, rulesBundle } from "@/lib/service";
+import { events, lists, registry, rulesBundle } from "@/lib/service";
+import { Stepper } from "./stepper";
+
+const TYPES: Record<string, [string, string]> = {
+  "TELEM-008": ["MCP tool server", "which tool was called, and whether the caller was allowed"],
+  "TELEM-009": ["Credential broker", "which password was issued, for how long, and by what sign-in"],
+  "TELEM-010": ["Database", "which account signed in, and from which machine"],
+};
+const HISTORY = [
+  ["Background", "A made-up company lets AI agents use internal tools through an MCP server, a go-between that passes their requests to systems such as a data warehouse."],
+  ["The weakness", "The server does not insist that callers sign in, and it can hand out database passwords that last a full day."],
+  ["04:20", "Someone with no identity asks the warehouse which servers exist."],
+  ["04:21", "The same session reaches across to a second warehouse server."],
+  ["04:22", "A 24-hour database credential is issued with no sign-in check."],
+  ["04:23", "That account signs in to the warehouse from a sandbox machine."],
+];
 
 export default function DemoPage() {
   const all = events();
-  const attack = all.filter((e) => String(e.correlation_id).startsWith("corr-s4-"));
+  const attack = all.filter((e) => String(e.correlation_id).startsWith("corr-s4-") && e.event_type !== "TELEM-014");
   const normal = all.filter((e) => !String(e.correlation_id).startsWith("corr-s") && e.event_type !== "TELEM-014").slice(0, 40);
   const records = [...normal, ...attack];
   const report = analyseEvents(records, rulesBundle().rules as never, lists(), {}, "");
   const found = report.results.filter((r) => r.status === "matched");
+  const isAttack = (row: string) => Number(row.slice(4)) > normal.length;
+  const flagged = new Set(found.flatMap((r) => r.rows));
+  const caught = [...flagged].filter(isAttack).length;
+  const counts = Object.entries(records.reduce<Record<string, number>>((c, r) => ({ ...c, [String(r.event_type)]: (c[String(r.event_type)] ?? 0) + 1 }), {})).sort((a, b) => b[1] - a[1]);
+  const detections = (registry().doc as unknown as { detections: { id: string; stageIds: string[] }[] }).detections;
+  const stages = new Set(found.filter((r) => r.rows.some(isAttack)).flatMap((r) => detections.find((d) => d.id === r.id)?.stageIds ?? []));
+  const tiles: [string, number][] = [["Records checked", records.length], ["Rules matched", found.length], ["Records flagged", flagged.size], ["Flagged from the attack", caught]];
+
+  const steps = [
+    <ol key="h" className="space-y-3 border-l-2 border-primary pl-4">{HISTORY.map(([t, d]) => <li key={t}><b>{t}</b><p>{d}</p></li>)}</ol>,
+    <div key="d" className="space-y-4">
+      <p>Each system writes down what it does. For this demo we gathered {records.length} records: {normal.length} from normal work and {attack.length} from the attack.</p>
+      <ul className="space-y-2">{Object.entries(TYPES).map(([id, [src, what]]) => <li key={id}><b>{src}</b> ({id}) records {what}.</li>)}</ul>
+      <p>Here is the first attack record. <code>agent_identity: null</code> means nobody was identified, and <code>authorized: false</code> means the caller had no permission.</p>
+      <pre className="overflow-x-auto rounded-lg border p-3 text-xs">{JSON.stringify(attack[0], null, 2)}</pre>
+      <p><Link className="text-primary underline" href="/logs">See how to write code that produces records like this</Link>.</p>
+    </div>,
+    <div key="a" className="space-y-3">
+      <p>A rule is a question asked of every record of the right type. One of them, in plain words:</p>
+      <ul className="list-disc pl-5"><li>Was a tool called without permission, or with no identity?</li><li>Or was a credential issued with no sign-in check, or lasting more than one hour?</li></ul>
+      <pre className="overflow-x-auto rounded-lg border p-3 text-xs">{"authorized = false OR agent_identity IS NULL\nissuer_auth = 'None' OR ttl_seconds > 3600"}</pre>
+      <p>If the answer is yes, the record is flagged. The app asked the questions of all its rules against these {records.length} records.</p>
+    </div>,
+    <ul key="f" className="space-y-3">{caught < attack.length && <li><b>What was missed:</b> {attack.length - caught} of {attack.length} attack records raised no flag. No set of rules catches everything, so read the records around a match too.</li>}{found.map((r) => {
+      const real = r.rows.filter(isAttack).length;
+      return <li key={r.id} className="rounded-lg border p-3"><b>{r.title}</b> ({r.severity})<br />{r.count} records flagged, {real} from the attack.{real === 0 && <p className="text-amber-600 dark:text-amber-400">A false alarm: these are normal records. A person has to check every match.</p>}</li>;
+    })}</ul>,
+    <div key="b" className="space-y-5">
+      <p>This is a summary of the demo file only.</p>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">{tiles.map(([k, v]) => <div key={k} className="rounded-xl border bg-card p-3"><div className="font-display text-3xl font-extrabold text-primary">{v}</div><div className="text-sm">{k}</div></div>)}</div>
+      <div><h3 className="font-bold">Records by type</h3>{counts.map(([t, n]) => <div key={t} className="mt-1 flex items-center gap-2 text-xs"><span className="w-20">{t}</span><span className="h-3 rounded bg-primary" style={{ width: `${(n / counts[0][1]) * 65}%` }} /><span>{n}</span></div>)}</div>
+      <div><h3 className="font-bold">Where on the attack chain</h3><ol className="mt-2 grid grid-cols-6 gap-1">{Array.from({ length: 12 }, (_, n) => { const on = stages.has(`STAGE-${String(n + 1).padStart(2, "0")}`); return <li key={n} className={`rounded border py-2 text-center text-sm ${on ? "bg-primary font-bold text-primary-foreground" : ""}`}>{n + 1}{on && <span className="sr-only"> flagged</span>}</li>; })}</ol><p className="mt-1 text-sm text-muted-foreground">Highlighted stages are linked to a rule that flagged attack records.</p></div>
+      <div><h3 className="font-bold">What to do next</h3><p>Block the unknown session, replace the issued credential, require sign-in on the tool server and shorten how long credentials last.</p></div>
+      <p>The console’s <Link className="text-primary underline" href="/console/metrics">Dashboard</Link> is different: it shows the whole sample catalogue and your saved work, not this file or your uploads.</p>
+    </div>,
+  ];
+
   return (
-    <PublicPage title="Demo: an AI tool server is misused" intro="A made-up story, run through the real analysis code. In it, someone who never signed in reaches a server that lets AI agents use company tools (an MCP server), then uses it to get at a data warehouse.">
-      <section><H>Step 1: what happens</H><p>The server should only accept known clients. An unknown one connects, calls warehouse tools and causes a database credential to be issued. Nothing crashes and nobody is told. The only trace is in the logs.</p><div className="mt-4"><Flow /></div></section>
-      <section><H>Step 2: what the logs look like</H>
-        <p>This file holds {records.length} records: {normal.length} normal ones and {attack.length} from the attack. Here are two from the attack. Each name on the left is a field.</p>
-        <pre className="mt-3 overflow-x-auto rounded-lg border p-3 text-xs">{JSON.stringify(attack.slice(0, 2), null, 2)}</pre></section>
-      <section><H>Step 3: what the rules found</H>
-        <p>Greymatter Chain Forge ran its rules and {found.length} matched:</p>
-        <ul className="mt-3 space-y-3">{found.map((r) => <li key={r.id} className="rounded-lg border border-destructive p-3"><b>{r.title}</b><br />Severity {r.severity}. {r.count} matching records ({r.rows.slice(0, 8).join(", ")}).<br />{r.rows.every((id) => Number(id.slice(4)) <= normal.length)
-          ? <span className="text-amber-500">All of these are normal records, so this is a false alarm. Real rules do this too, which is why a person checks each match.</span>
-          : r.rows.some((id) => Number(id.slice(4)) <= normal.length) ? "These include both normal and attack records." : "All of these belong to the attack."}</li>)}</ul></section>
-      <section><H>Step 4: what you would do next</H>
-        <ol className="list-decimal space-y-2 pl-5">
-          <li>Open the matching records and check who, when and from where.</li>
-          <li>Ask whether there is an innocent reason. A match is a lead, not proof.</li>
-          <li>If there is none, follow your incident process: cut off the client and replace the issued credential.</li>
-          <li>Then fix the cause, for example by requiring sign-in on the tool server.</li>
-        </ol></section>
-      <section><H>Try it yourself</H><p><Link className="text-primary underline" href="/logs">Build this file on the Get logs page</Link> (choose the MCP scenario), then <Link className="text-primary underline" href="/console/analyze">upload it</Link>.</p></section>
+    <PublicPage title="Guided demo: an AI tool server is misused" intro="Five steps, from what happened to what you would see and do. Everything here is made up, and the matching uses the same analysis code as file uploads.">
+      <Stepper titles={["History", "Data collected", "Analysis", "Findings", "Dashboard"]} steps={steps} />
     </PublicPage>
   );
 }
