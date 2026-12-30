@@ -80,7 +80,7 @@ export default function OverviewPage() {
       <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
         <Stat label="controls" value={o.registry.counts.controls ?? 0} tone="info" />
         <Stat label="detections" value={o.registry.counts.detections ?? 0} tone="info" />
-        <Stat label="AI threats" value={o.registry.counts.aiThreats ?? 0} tone="info" />
+        <Stat label="threats" value={(o.registry.counts.aiThreats ?? 0) + (o.registry.counts.threats ?? 0)} tone="info" />
         <Stat label="rules proven" value={`${o.rules.proven}/${o.rules.total}`} tone={o.rules.proven === o.rules.total ? "ok" : "warn"} />
         <Stat label="cross-check" value={o.rules.crosscheck} tone="ok" />
       </div>
@@ -167,6 +167,7 @@ export default function OverviewPage() {
           { href: "/console/ttx", id: "M4", title: "Tabletop", value: `${o.ttx.waves}w / ${o.ttx.injects}i`, sub: `${o.ttx.sessions} session(s)` },
           { href: "/console/studio", id: "M5", title: "Registry studio", value: `${o.studio.artefacts.length}`, sub: "artifact generators" },
         ].map((m) => (
+
           <Link key={m.id} href={m.href}>
             <Card className="h-full transition-colors hover:border-primary/50">
               <CardHeader className="pb-2">
@@ -175,6 +176,22 @@ export default function OverviewPage() {
               </CardHeader>
               <CardContent><Badge variant="outline" className="text-[10px]">{m.sub}</Badge></CardContent>
             </Card>
+          </Link>
+        ))}
+      </div>
+
+      <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
+        {[
+          { href: "/console/threats", label: "Threat atlas", note: "M6" },
+          { href: "/console/graph", label: "Defense graph", note: "M7" },
+          { href: "/console/labs", label: "Curriculum", note: "M8" },
+          { href: "/console/investigations", label: "SOC cases", note: "M9" },
+          { href: "/console/resilience", label: "Failure sims", note: "M10" },
+          { href: "/console/sandbox", label: "Rule sandbox", note: "M11" },
+        ].map((m) => (
+          <Link key={m.href} href={m.href} className="rounded-lg border bg-card/60 px-3 py-2.5 text-sm transition-colors hover:border-primary">
+            <span className="mono text-[10px] text-muted-foreground">{m.note}</span>
+            <div className="font-medium">{m.label}</div>
           </Link>
         ))}
       </div>

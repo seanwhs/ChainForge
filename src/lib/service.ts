@@ -14,6 +14,7 @@ import { afterAction } from "@/lib/engine/ttx";
 import { referenceLists, telemetryEvents, registryJson, builtinInventories } from "@/lib/data";
 import * as store from "@/lib/store";
 import { hasDb } from "@/lib/db";
+import { evalEvent, type Event } from "@/lib/engine/sandbox";
 import type { Principal } from "@/lib/auth";
 import type { Block } from "@/lib/engine/report";
 
@@ -679,3 +680,184 @@ export async function exportFile(user: Principal, name: string) {
   return store.getExport(user.id, name);
 }
 
+
+// ================================================================ threat atlas
+export function threatsPayload(): Dict {
+  const reg = registry();
+  const control = (id: string): Dict => {
+    const c = reg.index[id] ?? {};
+    return { id, name: (c["name"] as string) ?? id, category: (c["category"] as string) ?? "", types: (c["types"] as string[]) ?? [] };
+  };
+  const threats = reg.threats.map((t) => ({
+    id: t["id"],
+    title: t["title"],
+    description: t["description"],
+    defensiveNotes: (t["defensiveNotes"] as string) ?? "",
+    domain: (t["domain"] as string) ?? (t["category"] as string) ?? "general",
+    isAi: reg.typeOf[String(t["id"])] === "aiThreats",
+    stageIds: (t["stageIds"] as string[]) ?? [],
+    controls: ((t["controlIds"] as string[]) ?? []).map(control),
+    frameworks: ((t["frameworkMappings"] as Dict[]) ?? []).map((m) => ({
+      framework: m["framework"], item: m["item"], note: m["note"],
+    })),
+  }));
+  const frameworks: Record<string, number> = {};
+  for (const t of threats) for (const f of t.frameworks as Dict[]) frameworks[String(f.framework)] = (frameworks[String(f.framework)] ?? 0) + 1;
+  const byStage: Record<string, number> = {};
+  for (const t of threats) for (const sid of t.stageIds as string[]) byStage[sid] = (byStage[sid] ?? 0) + 1;
+  return {
+    threats,
+    frameworks: Object.fromEntries(Object.entries(frameworks).sort(([a], [b]) => a.localeCompare(b))),
+    domains: [...new Set(threats.map((t) => t.domain as string))].sort(),
+    by_stage: byStage,
+    stages: reg.chainSummary().stages,
+  };
+}
+
+// ================================================================ defense graph
+export function graphPayload(): Dict {
+  const reg = registry();
+  const g = (reg.doc["graph"] as Dict) ?? {};
+  const controlName = (id: string) => String((reg.index[id] ?? {})["name"] ?? id);
+  const interrupts = ((g["interrupts"] as Dict[]) ?? []).map((i) => ({
+    controlId: i["controlId"], controlName: controlName(String(i["controlId"])),
+    attackEdge: i["attackEdge"], note: i["note"],
+  }));
+  const byStage: Record<string, string[]> = {};
+  for (const d of (g["defenseNodes"] as Dict[]) ?? []) {
+    const sid = String(d["stageId"] ?? "");
+    (byStage[sid] ??= []).push(String(d["id"]));
+  }
+  return {
+    attackNodes: (g["attackNodes"] as Dict[]) ?? [],
+    attackEdges: (g["attackEdges"] as Dict[]) ?? [],
+    defenseNodes: (g["defenseNodes"] as Dict[]) ?? [],
+    defenseEdges: (g["defenseEdges"] as Dict[]) ?? [],
+    interrupts,
+    defense_by_stage: byStage,
+    stages: reg.chainSummary().stages,
+    controls: reg.controls.map((c) => ({ id: c["id"], name: c["name"], category: c["category"], types: c["types"] ?? [], stageIds: c["stageIds"] ?? [], summary: c["summary"] ?? "" })),
+  };
+}
+
+// ================================================================ curriculum (labs / chapters / exercises / objectives)
+export function curriculumPayload(): Dict {
+  const reg = registry();
+  const doc = reg.doc;
+  const stageLabel = (sid: string) => `${reg.stageRank(sid) <= 12 ? String(reg.stageRank(sid)).padStart(2, "0") : sid} · ${reg.stageLabel(sid)}`;
+  const pub = (doc["publications"] as Dict) ?? {};
+  const book = (pub["book"] as Dict) ?? {};
+  const wrap = (sid: string) => ({ id: sid, label: stageLabel(sid) });
+  return {
+    objectives: ((doc["objectives"] as Dict[]) ?? []).map((o) => ({ ...o, stages: ((o["stageIds"] as string[]) ?? []).map(wrap) })),
+    chapters: ((book["chapters"] as Dict[]) ?? []).map((c) => ({ ...c, book: book["title"], stages: ((c["stageIds"] as string[]) ?? []).map(wrap) })),
+    labs: ((doc["labs"] as Dict[]) ?? []).map((l) => ({ ...l, stages: ((l["stageIds"] as string[]) ?? []).map(wrap) })),
+    tutorials: ((pub["tutorials"] as Dict[]) ?? []),
+    exercises: ((doc["exercises"] as Dict[]) ?? []).map((e) => ({ ...e, stages: ((e["stageIds"] as string[]) ?? []).map(wrap) })),
+    training: pub["training"] ?? {},
+    workbook: pub["workbook"] ?? {},
+    stages: reg.chainSummary().stages,
+  };
+}
+
+// ================================================================ SOC investigations
+export function investigationsPayload(): Dict {
+  const reg = registry();
+  const scenario = (id: string) => {
+    const s = reg.index[id] ?? {};
+    return { id, name: (s["name"] as string) ?? id, description: (s["description"] as string) ?? "", anomaly: (s["anomalyDescription"] as string) ?? "", baseline: (s["normalBaseline"] as string) ?? "" };
+  };
+  const detection = (id: string) => {
+    const d = reg.index[id] ?? {};
+    return { id, title: (d["title"] as string) ?? id, hypothesis: (d["hypothesis"] as string) ?? "" };
+  };
+  const items = ((reg.doc["socInvestigations"] as Dict[]) ?? []).map((inv) => ({
+    id: inv["id"], number: inv["number"], name: inv["name"], description: inv["description"],
+    stages: ((inv["stageIds"] as string[]) ?? []).map((sid) => ({ id: sid, label: reg.stageLabel(sid), n: reg.stageRank(sid) })),
+    scenarios: ((inv["telemetryScenarioIds"] as string[]) ?? []).map(scenario),
+    detections: ((inv["detectionIds"] as string[]) ?? []).map(detection),
+    objectives: (inv["objectives"] as string[]) ?? [],
+    questions: (inv["guidedQuestions"] as string[]) ?? [],
+    solutionRef: inv["solutionRef"] ?? "",
+  }));
+  return { investigations: items, stages: reg.chainSummary().stages };
+}
+
+// ================================================================ resilience simulations
+export function resiliencePayload(): Dict {
+  const reg = registry();
+  const doc = reg.doc;
+  const res = (doc["resilience"] as Dict) ?? {};
+  const component = (id: string) => {
+    const c = reg.index[id] ?? {};
+    return { id, name: (c["name"] as string) ?? id, type: (c["type"] as string) ?? "", trustZone: (c["trustZone"] as string) ?? "" };
+  };
+  const control = (id: string) => {
+    const c = reg.index[id] ?? {};
+    return { id, name: (c["name"] as string) ?? id, category: (c["category"] as string) ?? "", types: (c["types"] as string[]) ?? [] };
+  };
+  return {
+    scenarios: ((res["scenarios"] as Dict[]) ?? []).map((s) => ({
+      id: s["id"], name: s["name"], failureDescription: s["failureDescription"],
+      components: ((s["componentIds"] as string[]) ?? []).map(component),
+      controls: ((s["relevantControlIds"] as string[]) ?? []).map(control),
+      expectedExposure: s["expectedExposure"],
+      stages: ((s["stageIds"] as string[]) ?? []).map((sid) => ({ id: sid, label: reg.stageLabel(sid), n: reg.stageRank(sid) })),
+    })),
+    presets: (res["presets"] as Dict[]) ?? [],
+    assumptions: (res["assumptions"] as string[]) ?? [],
+    trustBoundaries: ((doc["trustBoundaries"] as Dict[]) ?? []),
+    components: reg.components.map((c) => ({ id: c["id"], name: c["name"], type: c["type"] ?? "", trustZone: c["trustZone"] ?? "", criticality: c["criticality"] ?? "" })),
+  };
+}
+
+// ================================================================ glossary / references / omissions / publications
+export function glossaryPayload(): Dict {
+  const reg = registry();
+  const doc = reg.doc;
+  return {
+    glossary: (doc["glossary"] as Dict[]) ?? [],
+    references: (doc["references"] as Dict[]) ?? [],
+    omissions: (doc["omissions"] as Dict[]) ?? [],
+    publications: (doc["publications"] as Dict) ?? {},
+    meta: reg.meta,
+  };
+}
+
+// ================================================================ rule sandbox
+export function sandboxPayload(): Dict {
+  const reg = registry();
+  const bundle = rulesBundle();
+  const all = events();
+  const sampleFor = new Map<string, Event>();
+  for (const e of all) {
+    const t = String(e["event_type"] ?? "");
+    if (!sampleFor.has(t)) sampleFor.set(t, e); // first occurrence per type is a baseline event
+    if (!/^corr-s/.test(String(e["correlation_id"] ?? ""))) continue;
+    const key = `attack:${t}`;
+    if (!sampleFor.has(key)) sampleFor.set(key, e);
+  }
+  const samples: Dict = {};
+  const attackSamples: Dict = {};
+  for (const [k, v] of sampleFor) {
+    if (k.startsWith("attack:")) attackSamples[k.slice(7)] = { ...v, event_id: "sandbox-attack-sample" };
+    else samples[k] = { ...v, event_id: "sandbox-baseline-sample" };
+  }
+  return {
+    telemetry: reg.telemetryEvents.map((e) => ({ id: e["id"], name: e["name"], source: e["source"], fields: e["fields"] ?? [], stageIds: e["stageIds"] ?? [] })),
+    stages: reg.chainSummary().stages,
+    rules: bundle.rules.map((r) => ({ id: r.id, title: r.title, severity: r.severity, sources: r.sources, logic: r.logic, hypothesis: r.description })),
+    lists: referenceLists(),
+    samples,
+    attack_samples: attackSamples,
+  };
+}
+
+export function sandboxEvaluate(event: Event): Dict | { error: string } {
+  if (!event || typeof event !== "object") return { error: "event must be a JSON object" };
+  if (!event["event_type"]) return { error: "event needs an event_type, e.g. TELEM-008" };
+  const bundle = rulesBundle();
+  const result = evalEvent(bundle.rules as never, event, referenceLists());
+  const scenario = /^corr-s(\d+)-/.test(String(event["correlation_id"] ?? "")) ? "correlation_id marks this as an attack event" : "no attack correlation — treated as baseline";
+  return { ...result, note: scenario, event };
+}

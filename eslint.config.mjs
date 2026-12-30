@@ -12,9 +12,12 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Downloadable sample scripts, not app source (plain Node files with require()).
+    "public/**",
   ]),
+  {
+    rules: { "react-hooks/set-state-in-effect": "off" },
+  },
 ]);
 
-export default eslintConfig,
-  rules: { "react-hooks/set-state-in-effect": "off" },
-}
+export default eslintConfig;

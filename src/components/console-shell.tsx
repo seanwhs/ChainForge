@@ -19,12 +19,15 @@ import { GUIDES } from "@/lib/guide";
 import { api, type ChainMeasureRow, type ChainStage } from "@/lib/client";
 
 const NAV = [
-  ["Learn", [["/console", "Home"], ["/start", "Start here"], ["/demo", "Example attack"], ["/console/guide", "How to use"]]],
+  ["Learn", [["/console", "Home"], ["/start", "Start here"], ["/demo", "Example attack"], ["/console/labs", "Curriculum"], ["/glossary", "Glossary"], ["/console/guide", "How to use"]]],
   ["Check your files", [["/logs", "Get logs"], ["/logs/tutorial", "Logger tutorial"], ["/agents", "Agentic workflows"], ["/diagrams", "Diagrams"], ["/console/analyze", "Check a file"]]],
-  ["Plan and practise", [["/console/posture", "Missing protections"], ["/console/blast", "Attacker reach"], ["/console/ttx", "Incident exercise"]]],
-  ["For experts", [["/console/rules", "Detection rules"], ["/console/metrics", "Dashboard"], ["/console/studio", "Registry studio"]]],
+  ["Plan and practise", [["/console/posture", "Missing protections"], ["/console/blast", "Attacker reach"], ["/console/resilience", "Failure simulations"], ["/console/ttx", "Incident exercise"], ["/console/investigations", "SOC cases"]]],
+  ["For experts", [["/console/rules", "Detection rules"], ["/console/sandbox", "Rule sandbox"], ["/console/threats", "Threat atlas"], ["/console/graph", "Defense graph"], ["/console/metrics", "Dashboard"], ["/console/studio", "Registry studio"]]],
 ] as const;
-const CHAIN_PAGES = ["/console/metrics", "/console/rules", "/console/posture", "/console/blast"];
+const CHAIN_PAGES = [
+  "/console/metrics", "/console/rules", "/console/posture", "/console/blast",
+  "/console/threats", "/console/graph", "/console/labs", "/console/investigations", "/console/resilience", "/console/sandbox",
+];
 
 interface ChainContextValue {
   stages: ChainStage[];
