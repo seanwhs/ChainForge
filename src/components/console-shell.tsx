@@ -18,6 +18,9 @@ import { GUIDES } from "@/lib/guide";
 import { api, type ChainMeasureRow, type ChainStage } from "@/lib/client";
 
 const MODULES = [
+  { href: "/start", id: "★", label: "Start here" },
+  { href: "/demo", id: "▶", label: "Explained demo" },
+  { href: "/logs", id: "LOG", label: "Get logs" },
   { href: "/console", id: "HOME", label: "Overview" },
   { href: "/console/rules", id: "M1", label: "Detection factory" },
   { href: "/console/posture", id: "M2", label: "Control posture" },

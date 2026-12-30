@@ -22,11 +22,14 @@ export default function Landing() {
           ChainForge <span className="text-primary">AI Defense Console</span>
         </h1>
         <p className="mt-4 max-w-2xl text-muted-foreground">
-          The operational console for the <span className="text-foreground">Chained AI &amp; Enterprise Defense</span> canonical
+          Check your logs for signs of attack, find gaps in your defences and practise incidents. Built on the <span className="text-foreground">Chained AI &amp; Enterprise Defense</span> canonical
           registry — rebuilt as a full-stack Next.js 16 application with React 19, Clerk auth and Neon PostgreSQL.
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
-          <Button size="lg" asChild>
+          <Button size="lg" asChild><Link href="/start">New here? Start here</Link></Button>
+          <Button size="lg" variant="outline" asChild><Link href="/demo">See the explained demo</Link></Button>
+          <Button size="lg" variant="outline" asChild><Link href="/logs">Get logs to upload</Link></Button>
+          <Button size="lg" variant="outline" asChild>
             <Link href="/console">Open the console →</Link>
           </Button>
           <Button size="lg" variant="outline" asChild>
