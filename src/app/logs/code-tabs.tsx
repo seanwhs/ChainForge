@@ -10,7 +10,7 @@ const WALK: Record<string, string[]> = {
   "C++": ["logEvent checks that each required field name appears in the record text.", "q quotes and escapes text values.", "It adds a UTC time and type, then appends one line.", "main replays the demo attack. Add a lock if several threads log."],
 };
 
-export function CodeTabs({ files }: { files: { label: string; name: string; code: string }[] }) {
+export function CodeTabs({ files }: { files: { label: string; name: string; code: string; folder?: string }[] }) {
   const [i, setI] = useState(0);
   const [note, setNote] = useState("");
   const f = files[i];
@@ -23,7 +23,7 @@ export function CodeTabs({ files }: { files: { label: string; name: string; code
       <pre className="overflow-x-auto rounded-lg border bg-card p-3 text-xs">{f.code}</pre>
       <div className="flex flex-wrap items-center gap-3">
         <Button size="sm" variant="secondary" onClick={() => navigator.clipboard.writeText(f.code).then(() => setNote("Copied"), () => setNote("Copy failed. Select the text instead."))}>Copy</Button>
-        <a href={`/loggers/${f.name}`} download className="text-primary underline">Download {f.name}</a>
+        <a href={`/${f.folder ?? "loggers"}/${f.name}`} download className="text-primary underline">Download {f.name}</a>
         <span role="status">{note}</span>
       </div>
     </div>

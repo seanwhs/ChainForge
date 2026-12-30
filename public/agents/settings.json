@@ -1,0 +1,10 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      { "matcher": "mcp__.*", "hooks": [{ "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/hook_logger.py\"" }] }
+    ],
+    "PostToolUseFailure": [
+      { "matcher": "mcp__.*", "hooks": [{ "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/hook_logger.py\"" }] }
+    ]
+  }
+}

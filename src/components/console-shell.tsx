@@ -20,7 +20,7 @@ import { api, type ChainMeasureRow, type ChainStage } from "@/lib/client";
 
 const NAV = [
   ["Learn", [["/console", "Home"], ["/start", "Start here"], ["/demo", "Example attack"], ["/console/guide", "How to use"]]],
-  ["Check your files", [["/logs", "Get logs"], ["/logs/tutorial", "Logger tutorial"], ["/console/analyze", "Check a file"]]],
+  ["Check your files", [["/logs", "Get logs"], ["/logs/tutorial", "Logger tutorial"], ["/agents", "Agentic workflows"], ["/console/analyze", "Check a file"]]],
   ["Plan and practise", [["/console/posture", "Missing protections"], ["/console/blast", "Attacker reach"], ["/console/ttx", "Incident exercise"]]],
   ["For experts", [["/console/rules", "Detection rules"], ["/console/metrics", "Dashboard"], ["/console/studio", "Registry studio"]]],
 ] as const;
